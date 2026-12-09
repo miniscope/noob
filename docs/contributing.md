@@ -26,8 +26,8 @@ package live in `changelog/<package>/`.
 
 A PR that touches `packages/<package>/` needs at least one entry for that
 package, and CI will fail without one. A PR touching two packages needs an
-entry in each. Changes outside `packages/` - docs, CI, the JS frontend - belong
-to no package and need no entry.
+entry in each. Changes outside `packages/` - docs, CI - belong to no package and
+need no entry.
 
 An entry is one file named `{pr number}.{type}.md`, where `type` is one of
 `added`, `changed`, `deprecated`, `removed`, `fixed`, `perf`, `docs`, or `ci`:
@@ -57,8 +57,9 @@ orphan entry: `+some-slug.changed.md` renders without a link.
 ### Releasing
 
 Each package is released by pushing its own tag - `v*` for `noob`, `core-v*`
-for `noob-core`, `nobes-video-v*` for `nobes-video`, and so on. The tag is the
-only place the version is written; nothing in the tree is bumped.
+for `noob-core`, `js-core-v*` for `noob-js-core` (`@noob-js/core`),
+`nobes-video-v*` for `nobes-video`, and so on. The tag is the only place the
+version is written; nothing in the tree is bumped.
 
 From an up-to-date `main`, one command cuts a release:
 
@@ -71,8 +72,12 @@ pdm run release noob-core --minor --dry-run
 It works out the next version from the package's newest tag, consumes its
 pending entries into its `CHANGELOG.md`, commits, tags, and pushes the commit
 and the tag. Pushing the tag is what starts the publish workflow, which stamps
-the version from the tag and uploads to PyPI.
-Once PyPI has it,
+the version from the tag and uploads to PyPI, or to npm for the JS packages.
+In the tree, the JS packages depend on each other as `"*"`, so npm always links
+the workspace copy; the npm publish workflow pins each to `^` the newest
+release tag of that package, so release a package before the ones that depend
+on it.
+Once it is published,
 [`github-release.yml`](https://github.com/miniscope/noob/blob/main/.github/workflows/github-release.yml)
 creates the GitHub Release: that version's changelog section as the body, the same
 wheels and sdists that went to PyPI attached to it, and anything that isn't a
@@ -95,6 +100,37 @@ pdm run changelog build nobes-video 0.1.0
 ```{todo}
 Document basic noob-core dev practices
 ```
+
+## JS packages
+
+The JS packages - `@noob-js/core`, `@noob-js/runner` and `@noob-js/gui` in
+`packages/noob-js-*` - are npm workspaces, and every npm command runs from the
+repo root:
+
+```shell
+npm install
+npm run build                           # every package, into its dist/
+npm run lint                            # and lint:fix
+npm run format:check                    # and format
+npm test
+npm run build:docs -w @noob-js/gui      # one package's own script
+```
+
+Lint, format and test configs live at the root. Each package compiles with
+`tsc` project references: the root `tsconfig.json` references every package,
+and a package's `tsconfig.json` references its `lib` build and its `test`
+type-check. Within the repo, vite and vitest read the other `@noob-js` packages
+from their source (the `@noob-js/source` export condition), so they don't
+need building first.
+
+A new JS package goes in `packages/noob-js-{name}`, published as
+`@noob-js/{name}` and released with `js-{name}-v*` tags. Lint, format, CI and
+publishing pick it up from its directory name. It needs adding in three places:
+
+- the root `package.json` `workspaces`, after the packages it depends on;
+- the root `tsconfig.json` `references`;
+- its changelog: `pdm run changelog init noob-js-{name}`, and the toctree in
+  `docs/changelog.md`.
 
 ## Docs
 

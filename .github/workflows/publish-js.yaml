@@ -1,0 +1,73 @@
+name: Publish JS packages to npm
+
+on:
+  push:
+    tags:
+      - "js-*-v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish as, which needn't exist yet (e.g. js-core-v0.1.0)"
+        required: true
+        type: string
+      publish:
+        description: "Actually publish to npm"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  test-js:
+    uses: ./.github/workflows/tests-js.yml
+
+  publish:
+    name: Publish to npm
+    needs: [test-js]
+    runs-on: ubuntu-latest
+    environment:
+      name: npm
+    permissions:
+      id-token: write
+    outputs:
+      package: ${{ steps.stamp.outputs.package }}
+      tag-prefix: ${{ steps.stamp.outputs.tag-prefix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          # workspace dependencies are pinned from their release tags
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+          registry-url: "https://registry.npmjs.org"
+      # trusted publishing needs npm 11.5.1 or newer
+      - name: Update npm
+        run: npm install -g npm@latest
+      - name: Install
+        run: npm ci
+      - name: Stamp version
+        id: stamp
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: python3 scripts/stamp_js_package_version.py "$TAG" --outputs "$GITHUB_OUTPUT"
+      - name: Build
+        run: npm run build -w "${{ steps.stamp.outputs.name }}"
+      - name: Publish
+        env:
+          DRY_RUN: ${{ github.event_name != 'push' && !inputs.publish && '--dry-run' || '' }}
+        run: npm publish -w "${{ steps.stamp.outputs.name }}" $DRY_RUN
+
+  # no tag to release from on the workflow_dispatch path
+  github-release:
+    needs: [publish]
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/github-release.yml
+    permissions:
+      contents: write
+    with:
+      package: ${{ needs.publish.outputs.package }}
+      tag-prefix: ${{ needs.publish.outputs.tag-prefix }}

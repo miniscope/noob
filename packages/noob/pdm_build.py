@@ -21,7 +21,9 @@ def pdm_build_initialize(context):
 
     shutil.copy(root / "README.md", package / "README.md")
 
-    result = run(["npm", "run", "build:package"], cwd=root / "js", capture_output=True)
+    result = run(
+        ["npm", "run", "build:package", "-w", "@noob-js/gui"], cwd=root, capture_output=True
+    )
     if result.returncode != 0:
         raise RuntimeError(
             "JS component build failed! \nstderr:\n"

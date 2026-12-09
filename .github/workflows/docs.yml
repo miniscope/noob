@@ -37,7 +37,7 @@ jobs:
         with:
           node-version: "24"
           cache: npm
-          cache-dependency-path: "js/package-lock.json"
+          cache-dependency-path: "package-lock.json"
 
       # wasm wheels for the docs
       - name: Restore built docs wheel
@@ -91,7 +91,7 @@ jobs:
           pdm run python -m pip install --force-reinstall --no-index --find-links ./packages/noob-core/dist noob-core
 
       - name: Install node dependencies
-        run: npm --prefix js/ ci
+        run: npm ci
 
       - name: build docs wheels
         if: steps.docs-wheel-cache.outputs.cache-hit != 'true'

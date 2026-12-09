@@ -20,4 +20,7 @@ changelog/nobes-input
 changelog/nobes-os
 changelog/nobes-video
 changelog/nobes-web
+changelog/noob-js-core
+changelog/noob-js-runner
+changelog/noob-js-gui
 ```

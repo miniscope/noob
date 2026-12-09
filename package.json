@@ -1,0 +1,32 @@
+{
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/noob-js-core",
+    "packages/noob-js-runner",
+    "packages/noob-js-gui"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "lint": "eslint packages/noob-js-*",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier -w packages/noob-js-* package.json eslint.config.js vitest.config.ts",
+    "format:check": "prettier -c packages/noob-js-* package.json eslint.config.js vitest.config.ts",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "@vitest/eslint-plugin": "^1.6.16",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^8",
+    "vitest": "^4.1.5"
+  }
+}
