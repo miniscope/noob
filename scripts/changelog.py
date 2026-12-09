@@ -23,6 +23,8 @@ DOCS_DIR = REPO_ROOT / "docs"
 START_STRING = "<!-- towncrier release notes start -->"
 # packages that don't follow the `<package>-v` tag convention
 TAG_PREFIXES = {"noob": "v", "noob-core": "core-v"}
+# the JS packages tag as `js-<name>-v`, e.g. `noob-js-core` as `js-core-v`
+JS_PACKAGE_PREFIX = "noob-js-"
 
 
 def packages() -> list[str]:
@@ -101,13 +103,17 @@ def _git(*args: str, capture: bool = False, check: bool = True) -> str:
     return result.stdout.strip() if capture else ""
 
 
-def _tag_prefix(package: str) -> str:
-    return TAG_PREFIXES.get(package, f"{package}-v")
+def tag_prefix(package: str) -> str:
+    if package in TAG_PREFIXES:
+        return TAG_PREFIXES[package]
+    if package.startswith(JS_PACKAGE_PREFIX):
+        return f"js-{package.removeprefix(JS_PACKAGE_PREFIX)}-v"
+    return f"{package}-v"
 
 
-def _released_version(package: str) -> str:
+def released_version(package: str) -> str:
     """The version a package was last released at, per the newest tag we can reach."""
-    prefix = _tag_prefix(package)
+    prefix = tag_prefix(package)
     tag = _git(
         "describe", "--tags", "--abbrev=0", "--match", f"{prefix}*", capture=True, check=False
     )
@@ -131,7 +137,7 @@ def release(package: str, version: str | None, part: str | None, dry_run: bool) 
     Create a release - generate changelog, commit, tag, and push both.
     """
     _require(package)
-    previous = _released_version(package)
+    previous = released_version(package)
     if version is not None and part is not None:
         sys.exit("give a version or one of --major/--minor/--patch, not both")
     if version is not None:
@@ -140,7 +146,7 @@ def release(package: str, version: str | None, part: str | None, dry_run: bool) 
         version = _bump(previous, part)
     else:
         sys.exit("give a version, or one of --major/--minor/--patch to work one out")
-    tag = f"{_tag_prefix(package)}{version}"
+    tag = f"{tag_prefix(package)}{version}"
 
     if dry_run:
         print(f"{package} {previous} -> {version}, tagged {tag}")
@@ -179,8 +185,8 @@ def changed_packages(compare_with: str) -> list[str]:
     """
     Packages whose source a branch touches, and which therefore owe an entry.
 
-    Changes outside `packages/` - docs, CI, the JS frontend - belong to no
-    package and so require nothing.
+    Changes outside `packages/` - docs, CI - belong to no package and so
+    require nothing.
     """
     diff = subprocess.run(
         ["git", "diff", "--name-only", f"{compare_with}..."],
