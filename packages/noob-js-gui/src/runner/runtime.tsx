@@ -17,8 +17,13 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Edge } from "@xyflow/react";
-import type { RunnerError, RunnerStatus, TubeRunnerHandle } from "./base.ts";
-import { type Epoch, type Event } from "../types/events.ts";
+import type {
+  Epoch,
+  Event,
+  RunnerError,
+  RunnerStatus,
+  TubeRunnerHandle,
+} from "@noob-js/core";
 import type {
   Listener,
   NodeRuntime,

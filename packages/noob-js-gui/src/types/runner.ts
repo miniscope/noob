@@ -1,4 +1,4 @@
-import type { Epoch } from "./events.ts";
+import type { Epoch } from "@noob-js/core";
 import type { RuntimeStore } from "../runner/events.ts";
 
 export interface NodeRuntime {

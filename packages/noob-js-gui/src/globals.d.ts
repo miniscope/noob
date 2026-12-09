@@ -1,4 +1,4 @@
-import type { TubeSpecification } from "./types/types.ts";
+import type { TubeSpecification } from "@noob-js/core";
 import type { RunnableOptions } from "./main.tsx";
 
 declare global {

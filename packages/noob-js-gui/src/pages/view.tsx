@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import type { TubeSpecification } from "../types/types.ts";
+import type { SpecMsg, TubeSpecification } from "@noob-js/core";
 import { NoobFlow } from "../flow.tsx";
-import type { SpecMsg } from "../types/events.ts";
 
 interface ViewProps {
   tube_id: string;

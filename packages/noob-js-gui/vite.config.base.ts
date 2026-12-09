@@ -1,9 +1,13 @@
-import { defineConfig } from "vite";
+import { defaultClientConditions, defineConfig } from "vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import { resolve } from "node:path";
 
 export default defineConfig({
+  resolve: {
+    // build the other @noob-js packages from their source, not their dist
+    conditions: ["@noob-js/source", ...defaultClientConditions],
+  },
   build: {
     target: "baseline-widely-available",
     lib: {

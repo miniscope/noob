@@ -8,7 +8,7 @@ export default mergeConfig(baseConfig, {
     lib: {
       entry: resolve(__dirname, "src/main_package.ts"),
     },
-    outDir: resolve(__dirname, "../packages/noob/src/noob/_js"),
+    outDir: resolve(__dirname, "../noob/src/noob/_js"),
   },
   mode: "development",
 });

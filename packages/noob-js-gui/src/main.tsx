@@ -1,10 +1,9 @@
 import { createRoot } from "react-dom/client";
 import { NoobFlow } from "./flow.tsx";
 import View from "./pages/view.tsx";
-import { PyodideRunner, type PyodideRunnerOptions } from "./runner/pyodide.ts";
+import type { TubeSpecification } from "@noob-js/core";
+import { PyodideRunner, type PyodideRunnerOptions } from "@noob-js/runner";
 import { ReactFlowProvider } from "@xyflow/react";
-
-import type { TubeSpecification } from "./types/types.ts";
 
 import "@xyflow/react/dist/style.css";
 import "./css/index.css";

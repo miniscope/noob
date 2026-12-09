@@ -5,8 +5,8 @@ import {
   formatEpoch,
   formatValue,
 } from "../src/runner/runtime.tsx";
-import type { Event } from "../src/types/events.ts";
-import { RuntimeStore, Stream } from "../src/runner/events.ts";
+import type { Event } from "@noob-js/core";
+import { RuntimeStore } from "../src/runner/events.ts";
 import { EVENT_BUFFER_SIZE } from "../src/types/runner.ts";
 
 function event(overrides: Partial<Event>): Event {
@@ -91,20 +91,6 @@ describe(RuntimeStore, () => {
     );
 
     expect(store.getEvents()).toHaveLength(EVENT_BUFFER_SIZE);
-  });
-});
-
-describe(Stream, () => {
-  it("delivers pushed values to subscribers until unsubscribed", () => {
-    const stream = new Stream<number>();
-    const seen: number[] = [];
-    const unsubscribe = stream.subscribe((v) => seen.push(v));
-
-    stream.push(1);
-    unsubscribe();
-    stream.push(2);
-
-    expect(seen).toStrictEqual([1]);
   });
 });
 

@@ -1,6 +1,6 @@
 import type { HandleProps } from "@xyflow/system";
 import { Handle, Position } from "@xyflow/react";
-import { isNoEvent } from "./types/events.ts";
+import { isNoEvent } from "@noob-js/core";
 import { formatValue, useHandleRuntime } from "./runner/runtime.tsx";
 
 export type LabeledHandleProps = HandleProps & {

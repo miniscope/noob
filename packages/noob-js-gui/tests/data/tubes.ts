@@ -1,4 +1,4 @@
-import type { TubeSpecification } from "../../src/types/types.ts";
+import type { TubeSpecification } from "@noob-js/core";
 
 // placeholder value, not used in tests yet
 const nodeinfo = { node_id: "", type: "", signals: {}, slots: {} };

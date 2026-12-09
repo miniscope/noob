@@ -5,16 +5,18 @@
 
 import type {
   AssetSpecification,
+  InputSpecification,
+  NoobNode,
+  TubeNode,
+  TubeSpecification,
+} from "@noob-js/core";
+import type {
   ElkNode as ElkNodeType,
   GroupNode,
   Handle,
   Handles,
-  InputSpecification,
   NodeUnion,
-  NoobNode,
   TitleNode,
-  TubeNode,
-  TubeSpecification,
 } from "./types/types.ts";
 import type { Edge } from "@xyflow/react";
 

@@ -8,6 +8,6 @@ export default mergeConfig(baseConfig, {
     lib: {
       entry: resolve(__dirname, "src/main_docs.ts"),
     },
-    outDir: resolve(__dirname, "../docs/_static"),
+    outDir: resolve(__dirname, "../../docs/_static"),
   },
 });

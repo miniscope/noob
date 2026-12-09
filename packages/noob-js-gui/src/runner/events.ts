@@ -1,4 +1,4 @@
-import { type Event, isMetaEvent } from "../types/events.ts";
+import { type Event, isMetaEvent, type Unsubscribe } from "@noob-js/core";
 import {
   EVENT_BUFFER_SIZE,
   type NodeRuntime,
@@ -7,24 +7,6 @@ import {
 
 /* No-arg callback change notifier */
 export type Listener = () => void;
-export type Unsubscribe = () => void;
-
-export class Stream<T> {
-  #subscribers = new Set<(value: T) => void>();
-
-  push(value: T): void {
-    this.#subscribers.forEach((cb) => cb(value));
-  }
-
-  subscribe(cb: (value: T) => void): Unsubscribe {
-    this.#subscribers.add(cb);
-    return () => this.#subscribers.delete(cb);
-  }
-
-  close(): void {
-    this.#subscribers.clear();
-  }
-}
 
 /*
 Event broker that receives events and routes them to the individual nodes that subscribe to them.

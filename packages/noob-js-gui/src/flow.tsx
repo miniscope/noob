@@ -1,7 +1,8 @@
 // based on
 // https://reactflow.dev/examples/layout/elkjs-multiple-handles
 
-import type { NodeUnion, TubeSpecification } from "./types/types.ts";
+import type { TubeRunnerHandle, TubeSpecification } from "@noob-js/core";
+import type { NodeUnion } from "./types/types.ts";
 import {
   Background,
   ConnectionMode,
@@ -17,7 +18,6 @@ import TitleNode from "./nodes/title.tsx";
 import useLayoutNodes from "./useLayoutNodes.tsx";
 import { tubeToFlow } from "./tube.tsx";
 import { InputEdge, ReturnEdge, RuntimeEdge } from "./edge.tsx";
-import type { TubeRunnerHandle } from "./runner/base.ts";
 import { ReturnPanel, RunnerControls } from "./runner/controls.tsx";
 import { buildSlotSources, RuntimeContext } from "./runner/runtime.tsx";
 import { RuntimeStore } from "./runner/events.ts";

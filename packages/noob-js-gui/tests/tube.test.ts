@@ -1,7 +1,8 @@
 import { recursiveTube } from "./data/tubes";
 import { test, beforeAll, describe, expect } from "vitest";
 import { tubeToFlow, testExports } from "../src/tube";
-import type { TubeNode, NodeUnion, NoobNode } from "../src/types/types.ts";
+import type { TubeNode, NoobNode } from "@noob-js/core";
+import type { NodeUnion } from "../src/types/types.ts";
 import type { Edge } from "@xyflow/react";
 
 const { getNodeEdges, getTubeNode, getEdges } = testExports;

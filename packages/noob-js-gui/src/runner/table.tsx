@@ -1,6 +1,6 @@
 import { formatEpoch, formatValue, useRuntimeEvents } from "./runtime.tsx";
 import { Fragment, useState } from "react";
-import type { Event } from "../types/events.ts";
+import type { Event } from "@noob-js/core";
 
 /**
  * Collapsible table of runner events, newest first. Subscribes to the

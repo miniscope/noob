@@ -5,7 +5,7 @@
  */
 import { useEffect, useState } from "react";
 import { Panel } from "@xyflow/react";
-import type { TubeRunnerHandle } from "./base.ts";
+import type { TubeRunnerHandle } from "@noob-js/core";
 import { useRunnerState } from "./runtime.tsx";
 
 function run(action: () => void | Promise<void>): void {
