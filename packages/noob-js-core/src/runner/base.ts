@@ -6,7 +6,7 @@
  * the tube in this page.
  */
 import type { NodeStatus, Event } from "../types/events.ts";
-import type { Stream } from "./events.ts";
+import type { Stream } from "./stream.ts";
 
 /**
  * Runner state as the UI sees it: the NodeStatus vocabulary plus two
