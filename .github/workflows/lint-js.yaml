@@ -4,13 +4,27 @@ on:
     branches:
       - main
     paths:
-      - js/**
+      - packages/noob-js-*/**
+      - package.json
+      - package-lock.json
+      - tsconfig*.json
+      - vitest.config.ts
+      - eslint.config.js
+      - .prettierrc
+      - .prettierignore
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
   pull_request:
     paths:
-      - js/**
+      - packages/noob-js-*/**
+      - package.json
+      - package-lock.json
+      - tsconfig*.json
+      - vitest.config.ts
+      - eslint.config.js
+      - .prettierrc
+      - .prettierignore
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
@@ -22,9 +36,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Install
-        run: npm --prefix js/ ci
+        run: npm ci
       - name: Run ESLint
-        run: npm --prefix js/ run lint
+        run: npm run lint
 
   # Code would be unchanged by formatting
   format:
@@ -32,9 +46,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Install
-        run: npm --prefix js/ ci
+        run: npm ci
       - name: Run ESLint
-        run: npm --prefix js/ run format:check
+        run: npm run format:check
 
   # Code still builds
   build:
@@ -42,8 +56,8 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Install
-        run: npm --prefix js/ ci
-      - name: Build main dist
-        run: npm --prefix js/ run build
+        run: npm ci
+      - name: Build packages
+        run: npm run build
       - name: Build docs
-        run: npm --prefix js/ run build:docs
+        run: npm run build:docs -w @noob-js/gui

@@ -23,7 +23,7 @@ jobs:
     - name: Install python deps
       run: pdm install
     - name: Install JS deps
-      run: npm --prefix js/ ci
+      run: npm ci
     # Remove this once https://github.com/pdm-project/pdm-backend/pull/309 is released.
     - name: Vendor the readme into the package
       run: |

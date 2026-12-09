@@ -4,16 +4,32 @@ on:
     branches:
       - main
     paths:
-      - js/**
+      - packages/noob-js-*/**
+      - package.json
+      - package-lock.json
+      - tsconfig*.json
+      - vitest.config.ts
+      - eslint.config.js
+      - .prettierrc
+      - .prettierignore
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
   pull_request:
     paths:
-      - js/**
+      - packages/noob-js-*/**
+      - package.json
+      - package-lock.json
+      - tsconfig*.json
+      - vitest.config.ts
+      - eslint.config.js
+      - .prettierrc
+      - .prettierignore
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
+  workflow_dispatch:
+  workflow_call:
 
 jobs:
   vitest:
@@ -21,6 +37,6 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - name: Install
-        run: npm --prefix js/ ci
+        run: npm ci
       - name: Run vitest
-        run: npm --prefix js/ run test
+        run: npm test
