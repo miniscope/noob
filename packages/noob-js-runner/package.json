@@ -1,0 +1,42 @@
+{
+  "name": "@noob-js/runner",
+  "version": "0.0.0",
+  "description": "Tube runners for noob in the browser",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/miniscope/noob.git",
+    "directory": "packages/noob-js-runner"
+  },
+  "type": "module",
+  "exports": {
+    ".": {
+      "@noob-js/source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -b"
+  },
+  "dependencies": {
+    "@noob-js/core": "*"
+  },
+  "peerDependencies": {
+    "pyodide": "^314.0.2"
+  },
+  "peerDependenciesMeta": {
+    "pyodide": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "pyodide": "^314.0.2"
+  }
+}

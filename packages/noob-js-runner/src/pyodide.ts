@@ -8,17 +8,18 @@
  * synchronously on the main thread: fine for docs-scale tubes, a web worker
  * is the future home for heavier ones.
  */
-import type { TubeRunnerProxy, TubeSpecification } from "../types/types.ts";
-import type {
-  RunnerError,
-  RunnerStatus,
-  StatusChange,
-  TubeRunnerHandle,
-} from "./base.ts";
-import type { Event } from "../types/events.ts";
+import {
+  type Event,
+  type RunnerError,
+  type RunnerStatus,
+  type StatusChange,
+  Stream,
+  type TubeRunnerHandle,
+  type TubeSpecification,
+} from "@noob-js/core";
 import type { PyodideInterface } from "pyodide";
 import type { PyDict } from "pyodide/ffi";
-import { Stream } from "./events.ts";
+import type { TubeRunnerProxy } from "./types.ts";
 
 /**
  * Pin of the pyodide runtime the GUI loads. Keep in sync with the

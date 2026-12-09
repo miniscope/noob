@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.lib.base.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.lib.tsbuildinfo",
+    "types": []
+  },
+  "include": ["src"],
+  "references": [{ "path": "../noob-js-core/tsconfig.lib.json" }]
+}
