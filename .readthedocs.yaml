@@ -20,7 +20,7 @@ build:
       - python -m pip install pdm pyodide-build
       - cargo install sphinx-rustdocgen --root /home/docs/.asdf
     install:
-      - npm --prefix js/ ci
+      - npm ci
       - VIRTUAL_ENV=$(dirname $(dirname $(which python))) pdm install --with docs --with dev
       - VIRTUAL_ENV=$(dirname $(dirname $(which python))) pdm run python -m ensurepip
       - VIRTUAL_ENV=$(dirname $(dirname $(which python))) pdm run python -m pip install ./packages/noob-core

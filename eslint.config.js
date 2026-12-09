@@ -8,7 +8,7 @@ import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["dist"]),
+  globalIgnores(["**/dist"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [
@@ -23,6 +23,7 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: {
         projectService: true,
+        tsconfigRootDir: import.meta.dirname,
       },
     },
     rules: {
@@ -40,7 +41,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["tests/**"],
+    files: ["**/tests/**"],
     plugins: {
       vitest,
     },

@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/noob-js-core" },
+    { "path": "./packages/noob-js-runner" },
+    { "path": "./packages/noob-js-gui" }
+  ]
+}
