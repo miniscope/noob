@@ -1,6 +1,10 @@
+use crate::exceptions::{CoreError, CoreResult};
 use crate::item::{ItemID, TUBE_NODE, interner, resolve_or_intern_node};
+#[cfg(feature = "python")]
 use pyo3::exceptions::{PyIndexError, PyValueError};
+#[cfg(feature = "python")]
 use pyo3::prelude::*;
+#[cfg(feature = "python")]
 use pyo3::types::{IntoPyDict, PyType};
 use std::fmt;
 use std::iter::once;
@@ -39,7 +43,10 @@ impl fmt::Display for EpochSegment {
 /// Epochs are hierarchical: by default, all events exist in an integer-valued root epoch.
 /// However if a node like `Map` expands cardinality by emitting multiple events per event taken in,
 /// Epochs grow "layers" of *subepochs* labeled with the ID of the node that emitted them.
-#[pyclass(module = "noob_core._core", frozen, eq, ord, hash, str, from_py_object)]
+#[cfg_attr(
+    feature = "python",
+    pyclass(module = "noob_core._core", frozen, eq, ord, hash, str, from_py_object)
+)]
 #[derive(Clone, Debug, Hash, Eq, PartialEq, Ord, PartialOrd)]
 pub struct Epoch {
     /// The common, tube-level epoch
@@ -126,8 +133,51 @@ impl Epoch {
         *slot = slot.checked_sub(rhs)?;
         Some(self)
     }
+
+    /// The form an epoch takes in messages: its root for a root epoch,
+    /// otherwise `[root, [node, epoch], ...]`
+    pub fn to_wire(&self) -> WireEpoch {
+        if self.is_root() {
+            return WireEpoch::Root(self.root);
+        }
+        let interner = interner();
+        WireEpoch::Path(
+            once(WireItem::Root(self.root))
+                .chain(self.path.iter().map(|seg| {
+                    WireItem::Segment(interner.resolve(seg.node).node_id().to_owned(), seg.epoch)
+                }))
+                .collect(),
+        )
+    }
+
+    pub fn from_wire(wire: WireEpoch) -> CoreResult<Epoch> {
+        match wire {
+            WireEpoch::Root(root) => Ok(Epoch::from(root)),
+            WireEpoch::Path(items) => {
+                let mut items = items.into_iter();
+                let Some(WireItem::Root(root)) = items.next() else {
+                    return Err(CoreError::Value(
+                        "wire epoch must start with an int root".to_owned(),
+                    ));
+                };
+                let path = items
+                    .map(|item| match item {
+                        WireItem::Segment(name, epoch) => Ok(EpochSegment {
+                            node: resolve_or_intern_node(&name),
+                            epoch,
+                        }),
+                        WireItem::Root(n) => {
+                            Err(CoreError::Value(format!("unexpected bare int {n} in path")))
+                        }
+                    })
+                    .collect::<CoreResult<Vec<_>>>()?;
+                Ok(Epoch { root, path })
+            }
+        }
+    }
 }
 
+#[cfg(feature = "python")]
 #[pymethods]
 impl Epoch {
     #[new]
@@ -240,45 +290,15 @@ impl Epoch {
         )
     }
 
-    fn to_wire(&self) -> WireEpoch {
-        if self.is_root() {
-            return WireEpoch::Root(self.root);
-        }
-        let interner = interner();
-        WireEpoch::Path(
-            once(WireItem::Root(self.root))
-                .chain(self.path.iter().map(|seg| {
-                    WireItem::Segment(interner.resolve(seg.node).node_id().to_owned(), seg.epoch)
-                }))
-                .collect(),
-        )
+    #[pyo3(name = "to_wire")]
+    fn py_to_wire(&self) -> WireEpoch {
+        self.to_wire()
     }
 
     #[staticmethod]
-    fn from_wire(wire: WireEpoch) -> PyResult<Epoch> {
-        match wire {
-            WireEpoch::Root(root) => Ok(Epoch::from(root)),
-            WireEpoch::Path(items) => {
-                let mut items = items.into_iter();
-                let Some(WireItem::Root(root)) = items.next() else {
-                    return Err(PyValueError::new_err(
-                        "wire epoch must start with an int root",
-                    ));
-                };
-                let path = items
-                    .map(|item| match item {
-                        WireItem::Segment(name, epoch) => Ok(EpochSegment {
-                            node: resolve_or_intern_node(&name),
-                            epoch,
-                        }),
-                        WireItem::Root(n) => Err(PyValueError::new_err(format!(
-                            "unexpected bare int {n} in path"
-                        ))),
-                    })
-                    .collect::<PyResult<Vec<_>>>()?;
-                Ok(Epoch { root, path })
-            }
-        }
+    #[pyo3(name = "from_wire")]
+    fn py_from_wire(wire: WireEpoch) -> PyResult<Epoch> {
+        Ok(Epoch::from_wire(wire)?)
     }
 
     #[classmethod]
@@ -327,16 +347,28 @@ impl Epoch {
     }
 }
 
+#[cfg(feature = "python")]
 type PyEpochSegments = Vec<(String, u32)>;
 
-#[derive(FromPyObject, IntoPyObject)]
-enum WireEpoch {
+/// A [noob_core::epoch::Epoch] as it travels in messages, see [noob_core::epoch::Epoch::to_wire]
+#[cfg_attr(feature = "python", derive(pyo3::FromPyObject, pyo3::IntoPyObject))]
+#[cfg_attr(
+    feature = "wasm",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(untagged)
+)]
+pub enum WireEpoch {
     Root(u32),
     Path(Vec<WireItem>),
 }
 
-#[derive(FromPyObject, IntoPyObject)]
-enum WireItem {
+#[cfg_attr(feature = "python", derive(pyo3::FromPyObject, pyo3::IntoPyObject))]
+#[cfg_attr(
+    feature = "wasm",
+    derive(serde::Serialize, serde::Deserialize),
+    serde(untagged)
+)]
+pub enum WireItem {
     Root(u32),
     Segment(String, u32),
 }
