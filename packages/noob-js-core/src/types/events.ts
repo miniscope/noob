@@ -14,7 +14,9 @@ import type { TubeSpecification } from "./types.ts";
  * root epochs, otherwise `[root, [node, epoch], ...]`.
  */
 export type EpochSegment = [node: string, epoch: number];
-export type Epoch = number | (number | EpochSegment)[];
+export type Epoch =
+  | number
+  | [root: number, ...path: [EpochSegment, ...EpochSegment[]]];
 
 /**
  * JSON form of a noob `Event`/`MetaEvent` (noob/event.py); MetaEvents travel
