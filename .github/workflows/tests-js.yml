@@ -12,6 +12,10 @@ on:
       - eslint.config.js
       - .prettierrc
       - .prettierignore
+      - packages/noob-core/**
+      - Cargo.toml
+      - Cargo.lock
+      - .github/actions/setup-js/**
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
@@ -25,6 +29,10 @@ on:
       - eslint.config.js
       - .prettierrc
       - .prettierignore
+      - packages/noob-core/**
+      - Cargo.toml
+      - Cargo.lock
+      - .github/actions/setup-js/**
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
@@ -36,7 +44,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Install
-        run: npm ci
+      - uses: ./.github/actions/setup-js
+      - name: Build noob-core for JS
+        run: npm run build:wasm -w @noob-js/core
       - name: Run vitest
         run: npm test

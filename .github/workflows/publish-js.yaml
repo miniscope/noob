@@ -39,16 +39,12 @@ jobs:
           persist-credentials: false
           # workspace dependencies are pinned from their release tags
           fetch-depth: 0
-      - uses: actions/setup-node@v6
+      - uses: ./.github/actions/setup-js
         with:
-          node-version: "24"
-          cache: npm
           registry-url: "https://registry.npmjs.org"
       # trusted publishing needs npm 11.5.1 or newer
       - name: Update npm
         run: npm install -g npm@latest
-      - name: Install
-        run: npm ci
       - name: Stamp version
         id: stamp
         env:

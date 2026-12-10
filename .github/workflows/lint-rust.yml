@@ -27,7 +27,7 @@ jobs:
         with:
           workspaces: packages/noob-core
       - name: Clippy (warnings are errors)
-        run: cargo clippy --manifest-path packages/noob-core/Cargo.toml --all-targets -- -D warnings
+        run: cargo clippy --manifest-path packages/noob-core/Cargo.toml --all-targets --all-features -- -D warnings
 
 
   format:
