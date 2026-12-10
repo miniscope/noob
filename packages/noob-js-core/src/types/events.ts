@@ -18,6 +18,9 @@ export type Epoch =
   | number
   | [root: number, ...path: [EpochSegment, ...EpochSegment[]]];
 
+/** An epoch as an object or map key, which JS compares by identity: `JSON.stringify(epoch)` */
+export type EpochKey = string;
+
 /**
  * JSON form of a noob `Event`/`MetaEvent` (noob/event.py); MetaEvents travel
  * in the same stream, distinguished by `node_id === "meta"` with signal

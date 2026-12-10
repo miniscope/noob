@@ -12,6 +12,8 @@ pub mod item;
 pub mod python;
 pub mod scheduler;
 pub mod sorter;
+#[cfg(feature = "wasm")]
+pub mod wasm;
 
 #[cfg(feature = "python")]
 #[pyo3::pymodule]

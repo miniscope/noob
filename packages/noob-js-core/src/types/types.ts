@@ -48,7 +48,7 @@ export interface NodeSpecification {
   type: string;
   depends?: (Record<string, string> | string)[] | string;
   params?: Record<string, string | object>;
-  enabled: boolean | string;
+  enabled: boolean;
   stateful?: boolean | null;
   description?: string | null;
   nodeinfo: NodeInfo;
