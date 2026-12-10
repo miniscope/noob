@@ -3,7 +3,7 @@ export interface TubeSpecification {
   noob_model: string;
   noob_version: string;
   description?: string;
-  nodes: Record<string, NoobNode>;
+  nodes: Record<string, NodeSpecification>;
   input: Record<string, InputSpecification>;
   assets: Record<string, AssetSpecification>;
 }
@@ -43,11 +43,14 @@ const AssetScope = {
 } as const;
 export type AssetScope = (typeof AssetScope)[keyof typeof AssetScope];
 
-export interface NoobNode {
+export interface NodeSpecification {
   id: string;
   type: string;
   depends?: (Record<string, string> | string)[] | string;
   params?: Record<string, string | object>;
+  enabled: boolean;
+  stateful?: boolean | null;
+  description?: string | null;
   nodeinfo: NodeInfo;
 }
 
@@ -62,7 +65,7 @@ export interface Slot {
   required: boolean;
 }
 
-export interface TubeNode extends NoobNode {
+export interface TubeNode extends NodeSpecification {
   type: "tube";
   params: { tube: TubeSpecification };
 }

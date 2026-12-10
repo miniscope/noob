@@ -1,0 +1,34 @@
+name: Set up the JS packages
+description: >-
+  Node, the npm dependencies, and what building noob-core for @noob-js/core needs:
+  rust with the wasm32 target, and the wasm-bindgen CLI at the version Cargo.lock has.
+
+inputs:
+  registry-url:
+    description: "npm registry to authenticate against, for publishing"
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v6
+      with:
+        node-version: "24"
+        cache: npm
+        registry-url: ${{ inputs.registry-url }}
+    - uses: dtolnay/rust-toolchain@stable
+      with:
+        targets: wasm32-unknown-unknown
+    - uses: Swatinem/rust-cache@v2
+    # the CLI must be exactly the version of the wasm-bindgen crate
+    - name: Read the wasm-bindgen version
+      id: wasm-bindgen
+      shell: bash
+      run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')" >> "$GITHUB_OUTPUT"
+    - uses: taiki-e/install-action@v2
+      with:
+        tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+    - name: Install npm dependencies
+      shell: bash
+      run: npm ci

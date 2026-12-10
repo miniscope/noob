@@ -2,7 +2,7 @@ use crate::FxIndexMap;
 use crate::epoch::Epoch;
 use crate::exceptions::CoreError;
 use crate::item::{Interner, Item, ItemID, interner};
-use crate::scheduler::Scheduler;
+use crate::scheduler::{Scheduler, UpdateEvent};
 use crate::sorter::{EdgeRec, NodeFlags, NodeRec, SorterState};
 use pyo3::exceptions::PyValueError;
 use pyo3::import_exception;
@@ -175,7 +175,7 @@ impl PyScheduler {
         with_signals: bool,
     ) -> PyResult<Vec<Epoch>> {
         let interner = interner();
-        let item = item_from_python(&interner, node_id, signal);
+        let item = item_from_python(&interner, node_id, signal)?;
         let epoch = epoch_from_python(epoch)?;
         Ok(self.0.done(&epoch, item, with_signals)?)
     }
@@ -190,7 +190,7 @@ impl PyScheduler {
         unlock_optionals: bool,
     ) -> PyResult<Vec<Epoch>> {
         let interner = interner();
-        let item = item_from_python(&interner, node_id, signal);
+        let item = item_from_python(&interner, node_id, signal)?;
         let epoch = epoch_from_python(epoch)?;
         Ok(self
             .0
@@ -395,14 +395,18 @@ fn epoch_from_python(arg: EpochArg) -> PyResult<Epoch> {
     }
 }
 
-fn item_from_python(interner: &Interner, node_id: String, signal: Option<String>) -> ItemID {
+fn item_from_python(
+    interner: &Interner,
+    node_id: String,
+    signal: Option<String>,
+) -> PyResult<ItemID> {
     let item = match signal {
         Some(signal) => Item::Signal(node_id, signal),
         None => Item::Node(node_id),
     };
-    interner
-        .get(&item)
-        .expect("Nodes and signals must be added when the scheduler is created")
+    interner.get(&item).ok_or_else(|| {
+        CoreError::NotAdded(format!("{item} was not added when creating the scheduler")).into()
+    })
 }
 
 fn ready_to_python(interner: &Interner, ready: Vec<(Epoch, ItemID)>) -> Vec<(Epoch, String)> {
@@ -429,14 +433,4 @@ impl From<CoreError> for PyErr {
             other => PyValueError::new_err(other.to_string()),
         }
     }
-}
-
-/// A single event to update the scheduler state from emitted by a node.
-/// After interning python strings to ints and extracting other string values.
-pub struct UpdateEvent {
-    pub epoch: Epoch,
-    pub node: ItemID,
-    pub signal: Option<ItemID>,
-    pub no_event: bool,
-    pub exhausted: bool,
 }

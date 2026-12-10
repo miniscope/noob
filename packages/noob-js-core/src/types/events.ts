@@ -14,7 +14,12 @@ import type { TubeSpecification } from "./types.ts";
  * root epochs, otherwise `[root, [node, epoch], ...]`.
  */
 export type EpochSegment = [node: string, epoch: number];
-export type Epoch = number | (number | EpochSegment)[];
+export type Epoch =
+  | number
+  | [root: number, ...path: [EpochSegment, ...EpochSegment[]]];
+
+/** An epoch as an object or map key, which JS compares by identity: `JSON.stringify(epoch)` */
+export type EpochKey = string;
 
 /**
  * JSON form of a noob `Event`/`MetaEvent` (noob/event.py); MetaEvents travel

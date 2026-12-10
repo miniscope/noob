@@ -1,5 +1,4 @@
 use crate::FxIndexSet;
-use pyo3::IntoPyObject;
 use std::fmt;
 use std::sync::{Arc, LazyLock, RwLock, RwLockWriteGuard};
 
@@ -57,8 +56,15 @@ pub(crate) fn resolve_or_intern_node(node_id: &str) -> ItemID {
 /// A graph item: either a node id, or a (node id, signal name) pair.
 ///
 /// The native representation of `noob.types.NodeID | noob.types.NodeSignal`:
-/// a `str` or a 2-tuple of `str` on the python side.
-#[derive(Clone, Debug, Hash, PartialEq, Eq, IntoPyObject)]
+/// a `str` or a 2-tuple of `str` on the python side,
+/// a string or a 2-element array of strings on the JS side.
+#[derive(Clone, Debug, Hash, PartialEq, Eq)]
+#[cfg_attr(feature = "python", derive(pyo3::IntoPyObject))]
+#[cfg_attr(
+    feature = "wasm",
+    derive(serde::Serialize, tsify::Tsify),
+    serde(untagged)
+)]
 pub enum Item {
     Node(String),
     /// A named event stream a node emits

@@ -1,7 +1,7 @@
 {
   "name": "@noob-js/core",
   "version": "0.0.0",
-  "description": "Tube specification types, runner protocol and runner contract shared by noob's JS packages",
+  "description": "Tube specification types, runner protocol, runner contract and the noob-core scheduler for noob's JS packages",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -14,15 +14,22 @@
       "@noob-js/source": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./scheduler": {
+      "types": "./wasm/scheduler.d.ts",
+      "default": "./wasm/scheduler.js"
+    },
+    "./scheduler.wasm": "./wasm/scheduler_bg.wasm"
   },
   "files": [
-    "dist"
+    "dist",
+    "wasm"
   ],
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "build": "tsc -b"
+    "build": "npm run build:wasm && tsc -b",
+    "build:wasm": "cargo build -p noob-core --lib --release --target wasm32-unknown-unknown --no-default-features --features wasm && wasm-bindgen --target web --out-dir wasm --out-name scheduler ../../target/wasm32-unknown-unknown/release/noob_core.wasm"
   }
 }

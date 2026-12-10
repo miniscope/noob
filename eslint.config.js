@@ -8,7 +8,7 @@ import vitest from "@vitest/eslint-plugin";
 import { defineConfig, globalIgnores } from "eslint/config";
 
 export default defineConfig([
-  globalIgnores(["**/dist"]),
+  globalIgnores(["**/dist", "packages/noob-js-core/wasm"]),
   {
     files: ["**/*.{ts,tsx}"],
     extends: [

@@ -212,6 +212,7 @@ noob_config.yml
 prof/
 packages/**/pylock.toml
 packages/noob/src/noob/_js
+packages/noob-js-core/wasm
 rolldown-runtime-*
 elkjs-*.js
 react-*.js

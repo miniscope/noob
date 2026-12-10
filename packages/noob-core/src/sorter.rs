@@ -4,8 +4,13 @@ use crate::{FxIndexMap, FxIndexSet};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 /// The fields of `noob.edge.Edge` the sorter cares about.
-/// The boundary layer is responsible for extracting these from python.
+/// The python bindings build these from tuples; JS passes them as objects.
 #[derive(Clone, Debug, PartialEq)]
+#[cfg_attr(
+    feature = "wasm",
+    derive(serde::Deserialize, tsify::Tsify),
+    serde(rename_all = "camelCase")
+)]
 pub struct EdgeRec {
     pub source_node: String,
     pub source_signal: String,
@@ -42,6 +47,7 @@ impl From<(&str, &str, &str, &str)> for EdgeRec {
 /// `stateful` is `bool | None` in python - `None` (unresolved) is treated
 /// as stateless, see [`NodeFlags::is_stateful`].
 #[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(feature = "wasm", derive(serde::Deserialize))]
 pub struct NodeFlags {
     pub enabled: bool,
     pub stateful: Option<bool>,

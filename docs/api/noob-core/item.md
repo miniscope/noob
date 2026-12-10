@@ -18,10 +18,6 @@
 :used_name: FxIndexSet
 
 :::
-:::{rust:use} pyo3::IntoPyObject
-:used_name: IntoPyObject
-
-:::
 :::{rust:use} std::fmt
 :used_name: fmt
 
@@ -85,6 +81,17 @@
 :layout: [{"type":"keyword","value":"const"},{"type":"space"},{"type":"name","value":"META_NODE"},{"type":"punctuation","value":": "},{"type":"link","value":"ItemID","target":"ItemID"}]
 
   :::
+  :::
+::::::
+::::::{rust:variable} noob_core::item::META_NODES
+:index: 0
+:vis: pub
+:toc: const META_NODES
+:layout: [{"type":"keyword","value":"const"},{"type":"space"},{"type":"name","value":"META_NODES"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"["},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":"; "},{"type":"literal","value":"5"},{"type":"punctuation","value":"]"}]
+
+  :::
+  The nodes that are part of the graph model but aren't real "nodes" per se,
+  but meta-constructs that constrain scheduling
   :::
 ::::::
 ::::::{rust:variable} noob_core::item::PREVIOUS_EPOCH
@@ -172,7 +179,8 @@
   A graph item: either a node id, or a (node id, signal name) pair.
   
   The native representation of `noob.types.NodeID | noob.types.NodeSignal`:
-  a `str` or a 2-tuple of `str` on the python side.
+  a `str` or a 2-tuple of `str` on the python side,
+  a string or a 2-element array of strings on the JS side.
   :::
 :::::{rust:struct} noob_core::item::Item::Node
 :index: 2
@@ -190,6 +198,17 @@
 :layout: [{"type":"name","value":"Signal"},{"type":"punctuation","value":"("},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":", "},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":")"}]
 
   :::
+  A named event stream a node emits
+  :::
+:::::
+:::::{rust:struct} noob_core::item::Item::Slot
+:index: 2
+:vis: pub
+:toc: Slot
+:layout: [{"type":"name","value":"Slot"},{"type":"punctuation","value":"("},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":", "},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":")"}]
+
+  :::
+  A named event stream a node may receive
   :::
 :::::
 
@@ -214,6 +233,16 @@
 :layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"is_signal"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"self"},{"type":"punctuation","value":")"},{"type":"space"},{"type":"returns"},{"type":"space"},{"type":"link","value":"bool","target":"bool"}]
 
   :::
+  Whether an item is a signal.
+  :::
+::::
+::::{rust:function} noob_core::item::Item::is_slot
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"is_slot"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"self"},{"type":"punctuation","value":")"},{"type":"space"},{"type":"returns"},{"type":"space"},{"type":"link","value":"bool","target":"bool"}]
+
+  :::
+  Whether an item is a slot.
   :::
 ::::
 ::::{rust:function} noob_core::item::Item::node_id
@@ -230,6 +259,51 @@
 :::{rubric} Traits implemented
 :::
 
+:::::{rust:impl} noob_core::item::Item::From
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"Item","target":"Item"}]
+:toc: impl From for Item
+
+  :::
+  :::
+:::::
+:::::{rust:impl} noob_core::item::Item::From
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"Item","target":"Item"}]
+:toc: impl From for Item
+
+  :::
+  :::
+:::::
+:::::{rust:impl} noob_core::item::Item::From
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"Item","target":"Item"}]
+:toc: impl From for Item
+
+  :::
+  :::
+:::::
+:::::{rust:impl} noob_core::item::Item::From
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"("},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":", "},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":")"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"Item","target":"Item"}]
+:toc: impl From for Item
+
+  :::
+  :::
+:::::
+:::::{rust:impl} noob_core::item::Item::From
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":")"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"Item","target":"Item"}]
+:toc: impl From for Item
+
+  :::
+  :::
+:::::
 :::::{rust:impl} noob_core::item::Item::Display
 :index: -1
 :vis: pub
@@ -303,10 +377,26 @@
   Intern both the (node, signal) tuple and the node within it.
   :::
 ::::
+::::{rust:function} noob_core::item::Interner::intern_slot
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"intern_slot"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"mut"},{"type":"space"},{"type":"keyword","value":"self"},{"type":"punctuation","value":", "},{"type":"name","value":"node"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"name","value":"slot"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":")"},{"type":"space"},{"type":"returns"},{"type":"space"},{"type":"link","value":"ItemID","target":"ItemID"}]
+
+  :::
+  :::
+::::
 ::::{rust:function} noob_core::item::Interner::is_signal
 :index: -1
 :vis: pub
 :layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"is_signal"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"self"},{"type":"punctuation","value":", "},{"type":"name","value":"id"},{"type":"punctuation","value":": "},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":")"},{"type":"space"},{"type":"returns"},{"type":"space"},{"type":"link","value":"bool","target":"bool"}]
+
+  :::
+  :::
+::::
+::::{rust:function} noob_core::item::Interner::is_slot
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"is_slot"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"self"},{"type":"punctuation","value":", "},{"type":"name","value":"id"},{"type":"punctuation","value":": "},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":")"},{"type":"space"},{"type":"returns"},{"type":"space"},{"type":"link","value":"bool","target":"bool"}]
 
   :::
   :::

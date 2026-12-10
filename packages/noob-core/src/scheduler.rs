@@ -1,4 +1,3 @@
-use crate::bridge::UpdateEvent;
 use crate::epoch::Epoch;
 use crate::exceptions::{CoreError, CoreResult};
 use crate::item::{Interner, Item, ItemID, META_NODE, PREVIOUS_EPOCH, interner, interner_mut};
@@ -419,7 +418,7 @@ impl Scheduler {
     /// This and get_ready_at are not preferred calling patterns,
     /// as they require a continual check of epoch completion
     /// rather than just iterating, which also naturally closes.
-    /// They are public only within the crate to expose them to python,
+    /// They are public only within the crate to expose them to the bindings,
     /// but prefer the iterators.
     pub(crate) fn get_ready(&mut self) -> Vec<(Epoch, ItemID)> {
         let interner = interner();
@@ -1042,6 +1041,16 @@ impl Iterator for ReadyIter<'_> {
         let ready = self.scheduler.get_ready();
         if ready.is_empty() { None } else { Some(ready) }
     }
+}
+
+/// A single event emitted by a node, to update the scheduler state from,
+/// with its node and signal interned.
+pub struct UpdateEvent {
+    pub epoch: Epoch,
+    pub node: ItemID,
+    pub signal: Option<ItemID>,
+    pub no_event: bool,
+    pub exhausted: bool,
 }
 
 /// Compute all the nodes downstream (that depend on) a given node.
