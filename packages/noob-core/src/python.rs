@@ -2,7 +2,7 @@ use crate::FxIndexMap;
 use crate::epoch::Epoch;
 use crate::exceptions::CoreError;
 use crate::item::{Interner, Item, ItemID, interner};
-use crate::scheduler::Scheduler;
+use crate::scheduler::{Scheduler, UpdateEvent};
 use crate::sorter::{EdgeRec, NodeFlags, NodeRec, SorterState};
 use pyo3::exceptions::PyValueError;
 use pyo3::import_exception;
@@ -433,14 +433,4 @@ impl From<CoreError> for PyErr {
             other => PyValueError::new_err(other.to_string()),
         }
     }
-}
-
-/// A single event to update the scheduler state from emitted by a node.
-/// After interning python strings to ints and extracting other string values.
-pub struct UpdateEvent {
-    pub epoch: Epoch,
-    pub node: ItemID,
-    pub signal: Option<ItemID>,
-    pub no_event: bool,
-    pub exhausted: bool,
 }
