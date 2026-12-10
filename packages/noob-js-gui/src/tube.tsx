@@ -6,7 +6,7 @@
 import type {
   AssetSpecification,
   InputSpecification,
-  NoobNode,
+  NodeSpecification,
   TubeNode,
   TubeSpecification,
 } from "@noob-js/core";
@@ -42,7 +42,10 @@ export function tubeToFlow(
   return [edges, nodes];
 }
 
-function getEdges(nodes: Record<string, NoobNode>, prefix?: string): Edge[] {
+function getEdges(
+  nodes: Record<string, NodeSpecification>,
+  prefix?: string,
+): Edge[] {
   return Object.entries(nodes).flatMap<Edge>(([node_id, node]): Edge[] => {
     if (isTubeNode(node)) {
       return [
@@ -67,7 +70,7 @@ function getEdges(nodes: Record<string, NoobNode>, prefix?: string): Edge[] {
  * @param node
  * @param prefix Prefix to prepend to identifiers to deconflict nodes in nested tubes
  */
-function getNodeEdges(node: NoobNode, prefix?: string): Edge[] {
+function getNodeEdges(node: NodeSpecification, prefix?: string): Edge[] {
   if (node.depends === undefined || node.depends === null) {
     return [];
   }
@@ -140,7 +143,7 @@ function getNodeEdges(node: NoobNode, prefix?: string): Edge[] {
 }
 
 // Get all nodes from a tube spec
-function getNodes(nodes: Record<string, NoobNode>): NodeUnion[] {
+function getNodes(nodes: Record<string, NodeSpecification>): NodeUnion[] {
   return Object.values(nodes).flatMap((node) => getNode(node));
 }
 
@@ -150,7 +153,7 @@ function getNodes(nodes: Record<string, NoobNode>): NodeUnion[] {
  *
  * See: https://reactflow.dev/examples/grouping/sub-flows
  */
-function getNode(node: NoobNode, prefix?: string): NodeUnion[] {
+function getNode(node: NodeSpecification, prefix?: string): NodeUnion[] {
   // Create handle description for node and then filter to unique entries
   if (isTubeNode(node)) {
     return getTubeNode(node, prefix);
@@ -159,7 +162,10 @@ function getNode(node: NoobNode, prefix?: string): NodeUnion[] {
   }
 }
 
-function getGenericNode(node: NoobNode, prefix?: string): ElkNodeType[] {
+function getGenericNode(
+  node: NodeSpecification,
+  prefix?: string,
+): ElkNodeType[] {
   const id = prefix ? `${prefix}.${node.id}` : node.id;
   return [
     {
@@ -252,7 +258,7 @@ function getTubeNode(node: TubeNode, prefix?: string): NodeUnion[] {
 /**
  * Infer node handles from edges
  */
-function getNodeHandles(node: NoobNode, prefix?: string): Handles {
+function getNodeHandles(node: NodeSpecification, prefix?: string): Handles {
   // righthand signal handles
   const node_id = prefix ? `${prefix}.${node.id}` : node.id;
   const sourceHandles = Object.values(node.nodeinfo.signals).map((sig) => {
@@ -277,7 +283,7 @@ function getNodeHandles(node: NoobNode, prefix?: string): Handles {
   return { sourceHandles, targetHandles };
 }
 
-function isTubeNode(node: NoobNode): node is TubeNode {
+function isTubeNode(node: NodeSpecification): node is TubeNode {
   return node.type === "tube";
 }
 

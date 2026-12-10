@@ -19,6 +19,7 @@ export const recursiveTube: TubeSpecification = {
       type: "noob.testing.count_source",
       id: "a",
       params: { start: "input.parent_start" },
+      enabled: true,
       nodeinfo,
     },
     b: {
@@ -28,6 +29,7 @@ export const recursiveTube: TubeSpecification = {
         { child_multiply_inner: "a.index" },
         { child_multiply_input: "input.child_multiply" },
       ],
+      enabled: true,
       nodeinfo,
       params: {
         tube: {
@@ -52,6 +54,7 @@ export const recursiveTube: TubeSpecification = {
               type: "noob.testing.count_source",
               id: "a",
               params: { start: "input.child_start" },
+              enabled: true,
               nodeinfo,
             },
             b: {
@@ -61,6 +64,7 @@ export const recursiveTube: TubeSpecification = {
                 { left: "a.index" },
                 { right: "input.child_multiply_inner" },
               ],
+              enabled: true,
               nodeinfo,
             },
             c: {
@@ -70,9 +74,16 @@ export const recursiveTube: TubeSpecification = {
                 { left: "b.value" },
                 { right: "input.child_multiply_input" },
               ],
+              enabled: true,
               nodeinfo,
             },
-            d: { type: "return", id: "d", depends: "c.value", nodeinfo },
+            d: {
+              type: "return",
+              id: "d",
+              depends: "c.value",
+              enabled: true,
+              nodeinfo,
+            },
           },
         },
       },
@@ -81,6 +92,7 @@ export const recursiveTube: TubeSpecification = {
       type: "noob.testing.multiply",
       id: "c",
       depends: [{ left: "b.value" }, { right: "input.parent_multiply" }],
+      enabled: true,
       nodeinfo,
     },
     d: {
@@ -91,6 +103,7 @@ export const recursiveTube: TubeSpecification = {
         { child: "b.value" },
         { parent: "c.value" },
       ],
+      enabled: true,
       nodeinfo,
     },
   },

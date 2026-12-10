@@ -1,7 +1,7 @@
 import { recursiveTube } from "./data/tubes";
 import { test, beforeAll, describe, expect } from "vitest";
 import { tubeToFlow, testExports } from "../src/tube";
-import type { TubeNode, NoobNode } from "@noob-js/core";
+import type { TubeNode, NodeSpecification } from "@noob-js/core";
 import type { NodeUnion } from "../src/types/types.ts";
 import type { Edge } from "@xyflow/react";
 
@@ -17,7 +17,12 @@ beforeAll(() => {
 });
 
 const nodeinfo = { node_id: "", type: "", signals: {}, slots: {} };
-const baseNode = { id: "test", type: "module.function", nodeinfo };
+const baseNode = {
+  id: "test",
+  type: "module.function",
+  enabled: true,
+  nodeinfo,
+};
 
 describe("getNodeEdges", () => {
   test("handles string dependencies as value signals", () => {
@@ -83,6 +88,7 @@ describe("getNodeEdges", () => {
           id: "test",
           type: "return",
           depends: [{ slot: "b.something" }],
+          enabled: true,
           nodeinfo,
         },
         "prefix",
@@ -104,7 +110,7 @@ describe("getTubeNode", () => {
   test("removes a return node", () => {
     const return_node = Object.values(tubeNode.params.tube.nodes).find(
       (n) => n.type === "return",
-    ) as NoobNode;
+    ) as NodeSpecification;
 
     expect(return_node).toBeDefined();
     expect(nodes).length(4);
@@ -139,12 +145,14 @@ describe("getEdges", () => {
         id: "a",
         type: "test.test",
         depends: [{ value: "z.value" }],
+        enabled: true,
         nodeinfo,
       },
       b: {
         id: "b",
         type: "test.test",
         depends: [{ value: "a.value" }],
+        enabled: true,
         nodeinfo,
       },
     });
