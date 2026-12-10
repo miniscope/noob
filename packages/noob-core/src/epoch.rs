@@ -5,7 +5,7 @@ use pyo3::exceptions::{PyIndexError, PyValueError};
 #[cfg(feature = "python")]
 use pyo3::prelude::*;
 #[cfg(feature = "python")]
-use pyo3::types::{IntoPyDict, PyType};
+use pyo3::types::{IntoPyDict, PyList, PyTuple, PyType};
 use std::fmt;
 use std::iter::once;
 use std::ops::{Add, Div, Sub};
@@ -48,6 +48,13 @@ impl fmt::Display for EpochSegment {
     pyclass(module = "noob_core._core", frozen, eq, ord, hash, str, from_py_object)
 )]
 #[derive(Clone, Debug, Hash, Eq, PartialEq, Ord, PartialOrd)]
+#[cfg_attr(
+    feature = "wasm",
+    derive(serde::Serialize, serde::Deserialize, tsify::Tsify),
+    serde(into = "WireEpoch", try_from = "WireEpoch"),
+    // the TS type that matches the wire form exactly is hand-written in @noob-js/core
+    tsify(type = r#"import("@noob-js/core").Epoch"#)
+)]
 pub struct Epoch {
     /// The common, tube-level epoch
     pub root: u32,
@@ -125,6 +132,13 @@ impl Epoch {
         self.path.last()
     }
 
+    fn named_path(&self) -> impl Iterator<Item = (String, u32)> + '_ {
+        let interner = interner();
+        self.path
+            .iter()
+            .map(move |seg| (interner.resolve(seg.node).node_id().to_owned(), seg.epoch))
+    }
+
     fn checked_sub(mut self, rhs: u32) -> Option<Epoch> {
         let slot = match self.path.last_mut() {
             Some(seg) => &mut seg.epoch,
@@ -132,48 +146,6 @@ impl Epoch {
         };
         *slot = slot.checked_sub(rhs)?;
         Some(self)
-    }
-
-    /// The form an epoch takes in messages: its root for a root epoch,
-    /// otherwise `[root, [node, epoch], ...]`
-    pub fn to_wire(&self) -> WireEpoch {
-        if self.is_root() {
-            return WireEpoch::Root(self.root);
-        }
-        let interner = interner();
-        WireEpoch::Path(
-            once(WireItem::Root(self.root))
-                .chain(self.path.iter().map(|seg| {
-                    WireItem::Segment(interner.resolve(seg.node).node_id().to_owned(), seg.epoch)
-                }))
-                .collect(),
-        )
-    }
-
-    pub fn from_wire(wire: WireEpoch) -> CoreResult<Epoch> {
-        match wire {
-            WireEpoch::Root(root) => Ok(Epoch::from(root)),
-            WireEpoch::Path(items) => {
-                let mut items = items.into_iter();
-                let Some(WireItem::Root(root)) = items.next() else {
-                    return Err(CoreError::Value(
-                        "wire epoch must start with an int root".to_owned(),
-                    ));
-                };
-                let path = items
-                    .map(|item| match item {
-                        WireItem::Segment(name, epoch) => Ok(EpochSegment {
-                            node: resolve_or_intern_node(&name),
-                            epoch,
-                        }),
-                        WireItem::Root(n) => {
-                            Err(CoreError::Value(format!("unexpected bare int {n} in path")))
-                        }
-                    })
-                    .collect::<CoreResult<Vec<_>>>()?;
-                Ok(Epoch { root, path })
-            }
-        }
     }
 }
 
@@ -277,28 +249,21 @@ impl Epoch {
     }
 
     fn __reduce__<'py>(&self, py: Python<'py>) -> (Bound<'py, PyType>, (u32, PyEpochSegments)) {
-        let interner = interner();
         (
             py.get_type::<Epoch>(),
-            (
-                self.root,
-                self.path
-                    .iter()
-                    .map(|seg| (interner.resolve(seg.node).node_id().to_owned(), seg.epoch))
-                    .collect(),
-            ),
+            (self.root, self.named_path().collect()),
         )
     }
 
     #[pyo3(name = "to_wire")]
     fn py_to_wire(&self) -> WireEpoch {
-        self.to_wire()
+        WireEpoch::from(self.clone())
     }
 
     #[staticmethod]
     #[pyo3(name = "from_wire")]
     fn py_from_wire(wire: WireEpoch) -> PyResult<Epoch> {
-        Ok(Epoch::from_wire(wire)?)
+        Ok(Epoch::try_from(wire)?)
     }
 
     #[classmethod]
@@ -350,8 +315,9 @@ impl Epoch {
 #[cfg(feature = "python")]
 type PyEpochSegments = Vec<(String, u32)>;
 
-/// A [noob_core::epoch::Epoch] as it travels in messages, see [noob_core::epoch::Epoch::to_wire]
-#[cfg_attr(feature = "python", derive(pyo3::FromPyObject, pyo3::IntoPyObject))]
+/// A [noob_core::epoch::Epoch] as it travels in messages: its root for a root epoch,
+/// otherwise `[root, [node, epoch], ...]`. Python's JSON form of an epoch, and its serde form.
+#[cfg_attr(feature = "python", derive(pyo3::IntoPyObject))]
 #[cfg_attr(
     feature = "wasm",
     derive(serde::Serialize, serde::Deserialize),
@@ -362,7 +328,7 @@ pub enum WireEpoch {
     Path(Vec<WireItem>),
 }
 
-#[cfg_attr(feature = "python", derive(pyo3::FromPyObject, pyo3::IntoPyObject))]
+#[cfg_attr(feature = "python", derive(pyo3::IntoPyObject))]
 #[cfg_attr(
     feature = "wasm",
     derive(serde::Serialize, serde::Deserialize),
@@ -371,6 +337,76 @@ pub enum WireEpoch {
 pub enum WireItem {
     Root(u32),
     Segment(String, u32),
+}
+
+#[cfg(feature = "python")]
+impl<'a, 'py> FromPyObject<'a, 'py> for WireEpoch {
+    type Error = PyErr;
+
+    fn extract(obj: Borrowed<'a, 'py, PyAny>) -> PyResult<WireEpoch> {
+        let Ok(items) = obj.cast::<PyList>() else {
+            return Ok(WireEpoch::Root(obj.extract()?));
+        };
+        let path = items
+            .iter()
+            .map(|item| {
+                if item.is_instance_of::<PyTuple>() {
+                    let (node, epoch) = item.extract()?;
+                    Ok(WireItem::Segment(node, epoch))
+                } else {
+                    Ok(WireItem::Root(item.extract()?))
+                }
+            })
+            .collect::<PyResult<Vec<_>>>()?;
+        Ok(WireEpoch::Path(path))
+    }
+}
+
+impl From<Epoch> for WireEpoch {
+    fn from(epoch: Epoch) -> WireEpoch {
+        if epoch.is_root() {
+            return WireEpoch::Root(epoch.root);
+        }
+        WireEpoch::Path(
+            once(WireItem::Root(epoch.root))
+                .chain(
+                    epoch
+                        .named_path()
+                        .map(|(node, n)| WireItem::Segment(node, n)),
+                )
+                .collect(),
+        )
+    }
+}
+
+impl TryFrom<WireEpoch> for Epoch {
+    type Error = CoreError;
+
+    fn try_from(wire: WireEpoch) -> CoreResult<Epoch> {
+        match wire {
+            WireEpoch::Root(root) => Ok(Epoch::from(root)),
+            WireEpoch::Path(items) => {
+                let mut items = items.into_iter();
+                let Some(WireItem::Root(root)) = items.next() else {
+                    return Err(CoreError::Value(
+                        "wire epoch must start with an int root".to_owned(),
+                    ));
+                };
+                let path = items
+                    .map(|item| match item {
+                        WireItem::Segment(name, epoch) => Ok(EpochSegment {
+                            node: resolve_or_intern_node(&name),
+                            epoch,
+                        }),
+                        WireItem::Root(n) => {
+                            Err(CoreError::Value(format!("unexpected bare int {n} in path")))
+                        }
+                    })
+                    .collect::<CoreResult<Vec<_>>>()?;
+                Ok(Epoch { root, path })
+            }
+        }
+    }
 }
 
 /// ```rust

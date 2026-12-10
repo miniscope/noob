@@ -60,7 +60,11 @@ pub(crate) fn resolve_or_intern_node(node_id: &str) -> ItemID {
 /// a string or a 2-element array of strings on the JS side.
 #[derive(Clone, Debug, Hash, PartialEq, Eq)]
 #[cfg_attr(feature = "python", derive(pyo3::IntoPyObject))]
-#[cfg_attr(feature = "wasm", derive(serde::Serialize), serde(untagged))]
+#[cfg_attr(
+    feature = "wasm",
+    derive(serde::Serialize, tsify::Tsify),
+    serde(untagged)
+)]
 pub enum Item {
     Node(String),
     /// A named event stream a node emits
