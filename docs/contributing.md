@@ -123,6 +123,37 @@ type-check. Within the repo, vite and vitest read the other `@noob-js` packages
 from their source (the `@noob-js/source` export condition), so they don't
 need building first.
 
+### The scheduler in JS
+
+`@noob-js/core/scheduler` is `noob-core` compiled to WebAssembly: 
+the same Rust scheduler as the Python package, 
+with JS bindings in `packages/noob-core/src/wasm.rs` beside the Python ones in `python.rs`. 
+Each set of bindings is behind a cargo feature, 
+`python` (the default) and `wasm`, 
+so the scheduler itself stays plain Rust.
+
+The JS bindings take and return Rust types that derive
+[`tsify`](https://docs.rs/tsify)'s `Tsify` and serde's traits: 
+tsify generates their TypeScript declarations, 
+and the bindings convert them with `Ts<T>` inside each method. 
+A type that Python also uses gets those derives behind the `wasm` feature, 
+like `EdgeRec`, `NodeFlags` and `Epoch`; 
+JS-only shapes are declared in `wasm.rs`.
+
+`npm run build -w @noob-js/core` (and so `npm run build`) compiles it with
+`cargo` and generates its JS and TypeScript declarations with `wasm-bindgen`,
+into `packages/noob-js-core/wasm/`. 
+
+That needs:
+
+- the wasm target: `rustup target add wasm32-unknown-unknown`;
+- the `wasm-bindgen` CLI at exactly the version of the `wasm-bindgen` crate in
+  `Cargo.lock`: `cargo install wasm-bindgen-cli --version <that version>`.
+
+`npm run build:wasm -w @noob-js/core` rebuilds just the wasm. 
+Its tests, and type-aware linting of them, need it built; the GUI's builds don't. 
+In CI, `.github/actions/setup-js` sets all of this up.
+
 A new JS package goes in `packages/noob-js-{name}`, published as
 `@noob-js/{name}` and released with `js-{name}-v*` tags. Lint, format, CI and
 publishing pick it up from its directory name. It needs adding in three places:
