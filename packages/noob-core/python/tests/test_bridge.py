@@ -1,5 +1,6 @@
 import pytest
 from noob_core import Epoch, Scheduler
+from noob_core.exceptions import NotAddedError
 
 
 @pytest.fixture()
@@ -21,3 +22,12 @@ def diamond() -> Scheduler:
 def test_add_epoch(diamond):
     ep = diamond.add_epoch()
     assert ep == Epoch(0)
+
+
+@pytest.mark.parametrize("method", ["done", "expire"])
+@pytest.mark.parametrize(("node_id", "signal"), [("nope", None), ("a", "nope")])
+def test_mark_not_added(diamond, method, node_id, signal):
+    """Marking a node or signal the scheduler doesn't have raises, rather than panicking"""
+    ep = diamond.add_epoch()
+    with pytest.raises(NotAddedError):
+        getattr(diamond, method)(ep, node_id, signal)
