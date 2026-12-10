@@ -9,10 +9,22 @@ license = "MIT"
 name = "noob_core"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["python"]
+# the python extension module, built by maturin
+python = ["dep:pyo3"]
+# JS bindings for `@noob-js/core`, built with wasm-bindgen
+wasm = ["dep:wasm-bindgen", "dep:js-sys", "dep:serde", "dep:serde-wasm-bindgen"]
+
 [dependencies]
-pyo3 = { version = "0.29", features = ["abi3-py311", "experimental-inspect"] }
+pyo3 = { version = "0.29", features = ["abi3-py311", "experimental-inspect"], optional = true }
 indexmap = "2"
 rustc-hash = "2"
+# exact, because the wasm-bindgen CLI that generates the JS must be the same version
+wasm-bindgen = { version = "=0.2.130", optional = true }
+js-sys = { version = "0.3", optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde-wasm-bindgen = { version = "0.6", optional = true }
 
 [dev-dependencies]
 criterion = "0.5"
