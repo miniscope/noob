@@ -14,14 +14,6 @@
 :used_name: crate
 
 :::
-:::{rust:use} rustc_hash::FxHashMap
-:used_name: FxHashMap
-
-:::
-:::{rust:use} rustc_hash::FxHashSet
-:used_name: FxHashSet
-
-:::
 :::{rust:use} noob_core::exceptions::CoreError
 :used_name: CoreError
 
@@ -50,6 +42,10 @@
 :used_name: ItemID
 
 :::
+:::{rust:use} noob_core::item::META_NODES
+:used_name: META_NODES
+
+:::
 :::{rust:use} noob_core::item::PREVIOUS_EPOCH
 :used_name: PREVIOUS_EPOCH
 
@@ -62,6 +58,28 @@
 :used_name: FxIndexSet
 
 :::
+:::{rust:use} rustc_hash::FxHashMap
+:used_name: FxHashMap
+
+:::
+:::{rust:use} rustc_hash::FxHashSet
+:used_name: FxHashSet
+
+:::
+
+:::{rubric} Functions
+:::
+
+::::::{rust:function} noob_core::sorter::generations
+:index: 0
+:vis: crate
+:layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"generations"},{"type":"punctuation","value":"("},{"type":"keyword","value":"mut"},{"type":"space"},{"type":"name","value":"sorter"},{"type":"punctuation","value":": "},{"type":"link","value":"Sorter","target":"Sorter"},{"type":"punctuation","value":", "},{"type":"name","value":"interner"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"link","value":"Interner","target":"Interner"},{"type":"punctuation","value":")"},{"type":"space"},{"type":"returns"},{"type":"space"},{"type":"link","value":"Vec","target":"Vec"},{"type":"punctuation","value":"<"},{"type":"link","value":"Vec","target":"Vec"},{"type":"punctuation","value":"<"},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":">"},{"type":"punctuation","value":">"}]
+
+  :::
+  Get the generations from a sorter
+  Note: this *consumes* the sorter - it should be cloned by the caller
+  :::
+::::::
 
 :::{rubric} Structs and Unions
 :::
@@ -74,7 +92,7 @@
 
   :::
   The fields of `noob.edge.Edge` the sorter cares about.
-  The boundary layer is responsible for extracting these from python.
+  The python bindings build these from tuples; JS passes them as objects.
   :::
 :::::{rust:variable} noob_core::sorter::EdgeRec::source_node
 :index: 2
@@ -103,6 +121,15 @@
   :::
   :::
 :::::
+:::::{rust:variable} noob_core::sorter::EdgeRec::target_slot
+:index: 2
+:vis: pub
+:toc: target_slot
+:layout: [{"type":"name","value":"target_slot"},{"type":"punctuation","value":": "},{"type":"link","value":"String","target":"String"}]
+
+  :::
+  :::
+:::::
 :::::{rust:variable} noob_core::sorter::EdgeRec::required
 :index: 2
 :vis: pub
@@ -119,7 +146,7 @@
 :::::{rust:impl} noob_core::sorter::EdgeRec::From
 :index: -1
 :vis: pub
-:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"link","value":"bool","target":"bool"},{"type":"punctuation","value":")"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"EdgeRec","target":"EdgeRec"}]
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"link","value":"bool","target":"bool"},{"type":"punctuation","value":")"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"EdgeRec","target":"EdgeRec"}]
 :toc: impl From for EdgeRec
 
   :::
@@ -128,7 +155,7 @@
 :::::{rust:impl} noob_core::sorter::EdgeRec::From
 :index: -1
 :vis: pub
-:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":")"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"EdgeRec","target":"EdgeRec"}]
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":", "},{"type":"punctuation","value":"&"},{"type":"link","value":"str","target":"str"},{"type":"punctuation","value":")"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"EdgeRec","target":"EdgeRec"}]
 :toc: impl From for EdgeRec
 
   :::
@@ -231,9 +258,12 @@
 :index: 2
 :vis: pub
 :toc: optional_predecessors
-:layout: [{"type":"name","value":"optional_predecessors"},{"type":"punctuation","value":": "},{"type":"link","value":"FxIndexSet","target":"FxIndexSet"},{"type":"punctuation","value":"<"},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":">"}]
+:layout: [{"type":"name","value":"optional_predecessors"},{"type":"punctuation","value":": "},{"type":"link","value":"FxHashMap","target":"FxHashMap"},{"type":"punctuation","value":"<"},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":", "},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":">"}]
 
   :::
+  Mapping between upstream signals to this node's slots that have an optional dependency
+  e.g. for some optional edge `a.b -> c.d`, then node `c` has the mapping `{a.b: c.d}`
+  Currently only used to populate optional_successors for out-of-order graph creation
   :::
 :::::
 :::::{rust:variable} noob_core::sorter::NodeRec::optional_successors
@@ -243,6 +273,19 @@
 :layout: [{"type":"name","value":"optional_successors"},{"type":"punctuation","value":": "},{"type":"link","value":"FxIndexSet","target":"FxIndexSet"},{"type":"punctuation","value":"<"},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":">"}]
 
   :::
+  Set of downstream slots that should be marked as "done" if a signal is expired
+  and there is an optional dep on the other end of a required chain
+  :::
+:::::
+:::::{rust:variable} noob_core::sorter::NodeRec::slots
+:index: 2
+:vis: pub
+:toc: slots
+:layout: [{"type":"name","value":"slots"},{"type":"punctuation","value":": "},{"type":"link","value":"FxHashSet","target":"FxHashSet"},{"type":"punctuation","value":"<"},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":">"}]
+
+  :::
+  The slots that a node has connected -
+  not static, slots that are expired as part of an optional dependency chain are removed from the set
   :::
 :::::
 ::::::
@@ -344,6 +387,17 @@
   :::
   :::
 :::::
+:::::{rust:variable} noob_core::sorter::Sorter::exhausted
+:index: 2
+:vis: pub
+:toc: exhausted
+:layout: [{"type":"name","value":"exhausted"},{"type":"punctuation","value":": "},{"type":"link","value":"bool","target":"bool"}]
+
+  :::
+  Whether the constructed sorter is trivial and does no useful work -
+  i.e. no nodes can be reached, or the only nodes are meta-nodes like `input`
+  :::
+:::::
 
 :::{rubric} Implementations
 :::
@@ -363,9 +417,13 @@
 ::::{rust:function} noob_core::sorter::Sorter::add
 :index: -1
 :vis: pub
-:layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"add"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"mut"},{"type":"space"},{"type":"keyword","value":"self"},{"type":"punctuation","value":", "},{"type":"name","value":"interner"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"keyword","value":"mut"},{"type":"space"},{"type":"link","value":"Interner","target":"Interner"},{"type":"punctuation","value":", "},{"type":"name","value":"node"},{"type":"punctuation","value":": "},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":", "},{"type":"name","value":"predecessors"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"punctuation","value":"["},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":"]"},{"type":"punctuation","value":", "},{"type":"name","value":"required"},{"type":"punctuation","value":": "},{"type":"link","value":"bool","target":"bool"},{"type":"punctuation","value":")"},{"type":"space"},{"type":"returns"},{"type":"space"},{"type":"link","value":"CoreResult","target":"CoreResult"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"("},{"type":"punctuation","value":")"},{"type":"punctuation","value":">"}]
+:layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"add"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"mut"},{"type":"space"},{"type":"keyword","value":"self"},{"type":"punctuation","value":", "},{"type":"name","value":"interner"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"keyword","value":"mut"},{"type":"space"},{"type":"link","value":"Interner","target":"Interner"},{"type":"punctuation","value":", "},{"type":"name","value":"target"},{"type":"punctuation","value":": "},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":", "},{"type":"name","value":"predecessors"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"punctuation","value":"["},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":"]"},{"type":"punctuation","value":", "},{"type":"name","value":"required"},{"type":"punctuation","value":": "},{"type":"link","value":"bool","target":"bool"},{"type":"punctuation","value":")"},{"type":"space"},{"type":"returns"},{"type":"space"},{"type":"link","value":"CoreResult","target":"CoreResult"},{"type":"punctuation","value":"<"},{"type":"punctuation","value":"("},{"type":"punctuation","value":")"},{"type":"punctuation","value":">"}]
 
   :::
+  Add a new dependency to the sorter
+  The `target` may refer to a node or a node's slot -
+  if a slot ID is passed, the dependency is still attached to the node,
+  but the slot ID is used for correct bookkeeping for chains of optional nodes.
   :::
 ::::
 ::::{rust:function} noob_core::sorter::Sorter::clone_state
@@ -431,7 +489,7 @@
 ::::{rust:function} noob_core::sorter::Sorter::mark_expired
 :index: -1
 :vis: pub
-:layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"mark_expired"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"mut"},{"type":"space"},{"type":"keyword","value":"self"},{"type":"punctuation","value":", "},{"type":"name","value":"nodes"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"punctuation","value":"["},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":"]"},{"type":"punctuation","value":", "},{"type":"name","value":"unlock_optionals"},{"type":"punctuation","value":": "},{"type":"link","value":"bool","target":"bool"},{"type":"punctuation","value":")"}]
+:layout: [{"type":"keyword","value":"fn"},{"type":"space"},{"type":"name","value":"mark_expired"},{"type":"punctuation","value":"("},{"type":"punctuation","value":"&"},{"type":"keyword","value":"mut"},{"type":"space"},{"type":"keyword","value":"self"},{"type":"punctuation","value":", "},{"type":"name","value":"interner"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"link","value":"Interner","target":"Interner"},{"type":"punctuation","value":", "},{"type":"name","value":"nodes"},{"type":"punctuation","value":": "},{"type":"punctuation","value":"&"},{"type":"punctuation","value":"["},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":"]"},{"type":"punctuation","value":", "},{"type":"name","value":"unlock_optionals"},{"type":"punctuation","value":": "},{"type":"link","value":"bool","target":"bool"},{"type":"punctuation","value":")"}]
 
   :::
   :::
@@ -548,6 +606,15 @@
 :vis: pub
 :toc: nfinished
 :layout: [{"type":"name","value":"nfinished"},{"type":"punctuation","value":": "},{"type":"link","value":"i64","target":"i64"}]
+
+  :::
+  :::
+:::::
+:::::{rust:variable} noob_core::sorter::SorterState::info
+:index: 2
+:vis: pub
+:toc: info
+:layout: [{"type":"name","value":"info"},{"type":"punctuation","value":": "},{"type":"link","value":"FxIndexMap","target":"FxIndexMap"},{"type":"punctuation","value":"<"},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":", "},{"type":"link","value":"NodeRec","target":"NodeRec"},{"type":"punctuation","value":">"}]
 
   :::
   :::

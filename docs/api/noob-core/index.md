@@ -37,7 +37,7 @@ The python/rust interface with the scheduler consists of three layers:
 - The Rust {rust:struct}`noob_core::scheduler::Scheduler` struct,
   which is a pure-rust implementation of the scheduler - 
   it knows nothing about python or PyO3 and can be used independently without noob.
-- The Rust/PyO3 {rust:struct}`noob_core::bridge::PyScheduler` is the rust-side adapter,
+- The Rust/PyO3 {rust:struct}`noob_core::python::PyScheduler` is the rust-side adapter,
   that is importable in python from `noob_core.Scheduler`.
   It wraps the `Scheduler` struct.
   It is responsible for casting any data to the rust form,
@@ -164,8 +164,8 @@ Then within {meth}`.Scheduler.update`, it is reduced to a tuple of only the nece
 # type: (Epoch, str, str, bool)
 ```
 
-The {rust:fn}`noob_core::bridge::PyScheduler::update` method interns the `node_id` and the `(node_id, signal)`,
-creating a {rust:struct}`~noob_core::bridge::UpdateEvent`
+The {rust:fn}`noob_core::python::PyScheduler::update` method interns the `node_id` and the `(node_id, signal)`,
+creating a {rust:struct}`~noob_core::scheduler::UpdateEvent`
 
 ```rust
 let event = UpdateEvent {
@@ -201,8 +201,9 @@ def update(self, events: list[Event]) -> list[Event | MetaEvent]:
 :maxdepth: 1
 
 lib
+python-package
 python
-bridge
+wasm
 epoch
 exceptions
 item

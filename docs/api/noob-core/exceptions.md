@@ -96,6 +96,16 @@
   The epoch that is being referred to has already been completed and logged
   :::
 :::::
+:::::{rust:struct} noob_core::exceptions::CoreError::SchedulerExhaustedError
+:index: 2
+:vis: pub
+:toc: SchedulerExhaustedError
+:layout: [{"type":"name","value":"SchedulerExhaustedError"},{"type":"punctuation","value":"("},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":")"}]
+
+  :::
+  A scheduler is exhausted and can't do any more useful work!
+  :::
+:::::
 :::::{rust:struct} noob_core::exceptions::CoreError::Value
 :index: 2
 :vis: pub

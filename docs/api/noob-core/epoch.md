@@ -14,6 +14,14 @@
 :used_name: crate
 
 :::
+:::{rust:use} noob_core::exceptions::CoreError
+:used_name: CoreError
+
+:::
+:::{rust:use} noob_core::exceptions::CoreResult
+:used_name: CoreResult
+
+:::
 :::{rust:use} noob_core::item::ItemID
 :used_name: ItemID
 
@@ -42,6 +50,14 @@
 :used_name: IntoPyDict
 
 :::
+:::{rust:use} pyo3::types::PyList
+:used_name: PyList
+
+:::
+:::{rust:use} pyo3::types::PyTuple
+:used_name: PyTuple
+
+:::
 :::{rust:use} pyo3::types::PyType
 :used_name: PyType
 
@@ -66,6 +82,86 @@
 :used_name: Sub
 
 :::
+
+:::{rubric} Enums
+:::
+
+::::::{rust:enum} noob_core::epoch::WireEpoch
+:index: 1
+:vis: pub
+:layout: [{"type":"keyword","value":"enum"},{"type":"space"},{"type":"name","value":"WireEpoch"}]
+
+  :::
+  A [noob_core::epoch::Epoch] as it travels in messages: its root for a root epoch,
+  otherwise `[root, [node, epoch], ...]`. Python's JSON form of an epoch, and its serde form.
+  :::
+:::::{rust:struct} noob_core::epoch::WireEpoch::Root
+:index: 2
+:vis: pub
+:toc: Root
+:layout: [{"type":"name","value":"Root"},{"type":"punctuation","value":"("},{"type":"link","value":"u32","target":"u32"},{"type":"punctuation","value":")"}]
+
+  :::
+  :::
+:::::
+:::::{rust:struct} noob_core::epoch::WireEpoch::Path
+:index: 2
+:vis: pub
+:toc: Path
+:layout: [{"type":"name","value":"Path"},{"type":"punctuation","value":"("},{"type":"link","value":"Vec","target":"Vec"},{"type":"punctuation","value":"<"},{"type":"link","value":"WireItem","target":"WireItem"},{"type":"punctuation","value":">"},{"type":"punctuation","value":")"}]
+
+  :::
+  :::
+:::::
+
+:::{rubric} Traits implemented
+:::
+
+:::::{rust:impl} noob_core::epoch::WireEpoch::FromPyObject
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"impl"},{"type":"punctuation","value":"<"},{"type":"lifetime","value":"'a"},{"type":"punctuation","value":", "},{"type":"lifetime","value":"'py"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"link","value":"FromPyObject","target":"FromPyObject"},{"type":"punctuation","value":"<"},{"type":"lifetime","value":"'a"},{"type":"punctuation","value":", "},{"type":"lifetime","value":"'py"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"WireEpoch","target":"WireEpoch"}]
+:toc: impl FromPyObject for WireEpoch
+
+  :::
+  :::
+:::::
+:::::{rust:impl} noob_core::epoch::WireEpoch::From
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"From","target":"From"},{"type":"punctuation","value":"<"},{"type":"link","value":"Epoch","target":"Epoch"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"WireEpoch","target":"WireEpoch"}]
+:toc: impl From for WireEpoch
+
+  :::
+  :::
+:::::
+::::::
+::::::{rust:enum} noob_core::epoch::WireItem
+:index: 1
+:vis: pub
+:layout: [{"type":"keyword","value":"enum"},{"type":"space"},{"type":"name","value":"WireItem"}]
+
+  :::
+  :::
+:::::{rust:struct} noob_core::epoch::WireItem::Root
+:index: 2
+:vis: pub
+:toc: Root
+:layout: [{"type":"name","value":"Root"},{"type":"punctuation","value":"("},{"type":"link","value":"u32","target":"u32"},{"type":"punctuation","value":")"}]
+
+  :::
+  :::
+:::::
+:::::{rust:struct} noob_core::epoch::WireItem::Segment
+:index: 2
+:vis: pub
+:toc: Segment
+:layout: [{"type":"name","value":"Segment"},{"type":"punctuation","value":"("},{"type":"link","value":"String","target":"String"},{"type":"punctuation","value":", "},{"type":"link","value":"u32","target":"u32"},{"type":"punctuation","value":")"}]
+
+  :::
+  :::
+:::::
+::::::
 
 :::{rubric} Structs and Unions
 :::
@@ -227,6 +323,15 @@
 :::{rubric} Traits implemented
 :::
 
+:::::{rust:impl} noob_core::epoch::Epoch::TryFrom
+:index: -1
+:vis: pub
+:layout: [{"type":"keyword","value":"impl"},{"type":"space"},{"type":"link","value":"TryFrom","target":"TryFrom"},{"type":"punctuation","value":"<"},{"type":"link","value":"WireEpoch","target":"WireEpoch"},{"type":"punctuation","value":">"},{"type":"space"},{"type":"keyword","value":"for"},{"type":"space"},{"type":"link","value":"Epoch","target":"Epoch"}]
+:toc: impl TryFrom for Epoch
+
+  :::
+  :::
+:::::
 :::::{rust:impl} noob_core::epoch::Epoch::From
 :index: -1
 :vis: pub

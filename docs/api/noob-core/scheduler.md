@@ -14,10 +14,6 @@
 :used_name: crate
 
 :::
-:::{rust:use} noob_core::bridge::UpdateEvent
-:used_name: UpdateEvent
-
-:::
 :::{rust:use} noob_core::epoch::Epoch
 :used_name: Epoch
 
@@ -72,6 +68,10 @@
 :::
 :::{rust:use} noob_core::sorter::SorterState
 :used_name: SorterState
+
+:::
+:::{rust:use} noob_core::sorter::generations
+:used_name: generations
 
 :::
 :::{rust:use} noob_core::FxIndexMap
@@ -153,8 +153,8 @@
   let mut scheduler = Scheduler::from_graph(
       FxIndexMap::default(),
       vec![
-          EdgeRec::from(("a", "a1", "b")),
-          EdgeRec::from(("b", "b1", "c")),
+          EdgeRec::from(("a", "a1", "b", "bslot")),
+          EdgeRec::from(("b", "b1", "c", "cslot")),
       ]
   )?;
   
@@ -313,8 +313,8 @@
   let mut scheduler = Scheduler::from_graph(
       FxIndexMap::default(),
       vec![
-          EdgeRec::from(("a", "a1", "b")),
-          EdgeRec::from(("b", "b1", "c")),
+          EdgeRec::from(("a", "a1", "b", "bslot")),
+          EdgeRec::from(("b", "b1", "c", "cslot")),
       ]
   )?;
   
@@ -341,6 +341,16 @@
   :::
   All the nodes and signals that we care about for updates -
   i.e. all those that are present in our template sorter
+  :::
+:::::
+:::::{rust:variable} noob_core::scheduler::Scheduler::exhausted
+:index: 2
+:vis: pub
+:toc: exhausted
+:layout: [{"type":"name","value":"exhausted"},{"type":"punctuation","value":": "},{"type":"link","value":"bool","target":"bool"}]
+
+  :::
+  Whether a graph is exhausted: i.e. in a new epoch, there are no nodes capable of running.
   :::
 :::::
 
@@ -503,7 +513,7 @@
   This and get_ready_at are not preferred calling patterns,
   as they require a continual check of epoch completion
   rather than just iterating, which also naturally closes.
-  They are public only within the crate to expose them to python,
+  They are public only within the crate to expose them to the bindings,
   but prefer the iterators.
   :::
 ::::
@@ -650,6 +660,62 @@
   and any predecessors that might reach us through a chain of optional dependencies.
   :::
 ::::
+:::::
+::::::
+::::::{rust:struct} noob_core::scheduler::UpdateEvent
+:index: 1
+:vis: pub
+:toc: struct UpdateEvent
+:layout: [{"type":"keyword","value":"struct"},{"type":"space"},{"type":"name","value":"UpdateEvent"}]
+
+  :::
+  A single event emitted by a node, to update the scheduler state from,
+  with its node and signal interned.
+  :::
+:::::{rust:variable} noob_core::scheduler::UpdateEvent::epoch
+:index: 2
+:vis: pub
+:toc: epoch
+:layout: [{"type":"name","value":"epoch"},{"type":"punctuation","value":": "},{"type":"link","value":"Epoch","target":"Epoch"}]
+
+  :::
+  :::
+:::::
+:::::{rust:variable} noob_core::scheduler::UpdateEvent::node
+:index: 2
+:vis: pub
+:toc: node
+:layout: [{"type":"name","value":"node"},{"type":"punctuation","value":": "},{"type":"link","value":"ItemID","target":"ItemID"}]
+
+  :::
+  :::
+:::::
+:::::{rust:variable} noob_core::scheduler::UpdateEvent::signal
+:index: 2
+:vis: pub
+:toc: signal
+:layout: [{"type":"name","value":"signal"},{"type":"punctuation","value":": "},{"type":"link","value":"Option","target":"Option"},{"type":"punctuation","value":"<"},{"type":"link","value":"ItemID","target":"ItemID"},{"type":"punctuation","value":">"}]
+
+  :::
+  :::
+:::::
+:::::{rust:variable} noob_core::scheduler::UpdateEvent::no_event
+:index: 2
+:vis: pub
+:toc: no_event
+:layout: [{"type":"name","value":"no_event"},{"type":"punctuation","value":": "},{"type":"link","value":"bool","target":"bool"}]
+
+  :::
+  :::
+:::::
+:::::{rust:variable} noob_core::scheduler::UpdateEvent::exhausted
+:index: 2
+:vis: pub
+:toc: exhausted
+:layout: [{"type":"name","value":"exhausted"},{"type":"punctuation","value":": "},{"type":"link","value":"bool","target":"bool"}]
+
+  :::
+  :::
 :::::
 ::::::
 :::::::
