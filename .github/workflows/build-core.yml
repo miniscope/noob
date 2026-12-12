@@ -1,0 +1,133 @@
+name: Build noob-core
+
+# Builds noob-core once per change to its source, for the workflows that test or document against it.
+# Each build is cached under a hash of everything the builds read,
+# so a run whose noob-core is unchanged since any earlier run, in any workflow or branch, restores it rather than building.
+# The result is uploaded as an artifact of the calling run:
+#
+# - `core-wheel-{runner.os}-{runner.arch}`: the native wheel, for each of `wheel-platforms`.
+#   `.github/actions/install-core-wheel` installs it.
+# - `core-wheel-pyodide`: the pyodide wheel the docs' runnable examples install, to download into `docs/_static/wheels`.
+# - `core-wasm-js`: the wasm-bindgen output for `@noob-js/core/scheduler`, to download into `packages/noob-js-core/wasm`.
+#
+# Releases build their own wheels in `publish-core.yaml`, with the version stamped in.
+
+on:
+  workflow_call:
+    inputs:
+      wheel-platforms:
+        description: 'JSON list of runners to build native wheels on, e.g. ["ubuntu-latest"]'
+        required: false
+        default: "[]"
+        type: string
+      pyodide:
+        description: "Build the pyodide wheel for the docs"
+        required: false
+        default: false
+        type: boolean
+      wasm-js:
+        description: "Build the wasm for @noob-js/core"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: wheel (${{ matrix.platform }})
+    if: inputs.wheel-platforms != '[]'
+    strategy:
+      matrix:
+        platform: ${{ fromJSON(inputs.wheel-platforms) }}
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v6
+      # one hash for every build here: the source, and every file that says how one is built
+      - &hash-inputs
+        name: Hash the build inputs
+        id: inputs
+        shell: bash
+        run: echo "hash=${{ hashFiles('packages/noob-core/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/build-core.yml', '.github/actions/setup-pyodide-toolchain/**', 'scripts/build-pyodide-core-wheel.sh', 'packages/noob-js-core/package.json') }}" >> "$GITHUB_OUTPUT"
+      - name: Restore built wheel
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: packages/noob-core/dist
+          key: core-wheel-${{ runner.os }}-${{ runner.arch }}-${{ steps.inputs.outputs.hash }}
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.cache.outputs.cache-hit != 'true'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+      - name: Build wheel
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: pipx run maturin build --release --out dist
+        working-directory: packages/noob-core
+      - uses: actions/upload-artifact@v5
+        with:
+          name: core-wheel-${{ runner.os }}-${{ runner.arch }}
+          path: packages/noob-core/dist
+          # a run that calls this workflow twice uploads the same build twice
+          overwrite: true
+
+  pyodide:
+    name: wheel (pyodide)
+    if: inputs.pyodide
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - *hash-inputs
+      - name: Restore built wheel
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: docs/_static/wheels
+          key: core-wheel-pyodide-${{ steps.inputs.outputs.hash }}
+      - uses: ./.github/actions/setup-pyodide-toolchain
+        if: steps.cache.outputs.cache-hit != 'true'
+      - name: Build wheel
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-pyodide-core-wheel.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: core-wheel-pyodide
+          path: docs/_static/wheels
+          overwrite: true
+
+  wasm-js:
+    name: wasm (@noob-js/core)
+    if: inputs.wasm-js
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - *hash-inputs
+      - name: Restore built wasm
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: packages/noob-js-core/wasm
+          key: core-wasm-js-${{ steps.inputs.outputs.hash }}
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+      # the CLI must be exactly the version of the wasm-bindgen crate
+      - name: Read the wasm-bindgen version
+        id: wasm-bindgen
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+      - name: Build wasm
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: npm run build:wasm -w @noob-js/core
+      - uses: actions/upload-artifact@v5
+        with:
+          name: core-wasm-js
+          path: packages/noob-js-core/wasm
+          overwrite: true

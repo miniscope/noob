@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build the wheels the in-browser pyodide runner installs — noob (pure python)
-# and the noob-core wasm wheel — and collect them into docs/_static/wheels,
-# where the plot directive globs them. Run locally with
-# `pdm run docs-build-wheels`; Read the Docs runs the same entry point.
+# Build the noob-core wasm wheel that the docs' in-browser pyodide runner installs,
+# into docs/_static/wheels, where the plot directive globs it.
+# Run locally and on Read the Docs through `pdm run docs-build-wheels`,
+# and in CI by build-core.yml, which sets up the toolchain with .github/actions/setup-pyodide-toolchain.
 set -euo pipefail
 
 # On Read the Docs, provision the pyodide-declared emscripten + rust toolchain.
@@ -23,19 +23,10 @@ if [ -n "${READTHEDOCS:-}" ]; then
   rustup default "$RUST_TOOLCHAIN"
 fi
 
-# pdm build and pyodide build each wipe their own output dir, so they can't
-# share one — build into separate dist/ dirs, then collect into _static/wheels.
-rm -rf docs/_static/wheels
-mkdir -p docs/_static/wheels
-
-pdm build --project packages/noob --dest dist --no-sdist
-
 # A dev-like profile (fast, low-optimization); the docs wheel only runs example
 # tubes, so it doesn't need the workspace's fat-LTO release optimization.
 CARGO_PROFILE_RELEASE_OPT_LEVEL=0 \
 CARGO_PROFILE_RELEASE_LTO=false \
 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 \
 CARGO_BUILD_JOBS=1 \
-  pyodide build packages/noob-core --outdir packages/noob-core/dist
-
-cp packages/noob/dist/*.whl packages/noob-core/dist/*.whl docs/_static/wheels/
+  pyodide build packages/noob-core --outdir docs/_static/wheels

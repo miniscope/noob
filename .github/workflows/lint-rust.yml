@@ -24,8 +24,6 @@ jobs:
         with:
           components: clippy
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: packages/noob-core
       - name: Clippy (warnings are errors)
         run: cargo clippy --manifest-path packages/noob-core/Cargo.toml --all-targets --all-features -- -D warnings
 

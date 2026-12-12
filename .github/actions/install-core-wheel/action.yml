@@ -1,0 +1,20 @@
+name: Install the repo-built noob-core
+description: >-
+  Install the noob-core wheel that `build-core.yml` built for this runner's platform into the pdm environment,
+  replacing any noob-core already there.
+  The workflow must call `build-core.yml` with this platform in `wheel-platforms`, and pdm must be set up.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@v6
+      with:
+        name: core-wheel-${{ runner.os }}-${{ runner.arch }}
+        path: ${{ runner.temp }}/core-wheel
+    - name: Install noob-core
+      shell: bash
+      env:
+        WHEELS: ${{ runner.temp }}/core-wheel
+      run: |
+        pdm run python -m ensurepip
+        pdm run python -m pip install --force-reinstall --no-index --find-links "$WHEELS" noob-core

@@ -67,7 +67,12 @@ docs-js = """concurrently
 docs-build.cmd = "make html"
 docs-build.working_dir = "docs"
 docs-build-js = "npm -w @noob-js/gui run build:docs"
-docs-build-wheels = "bash scripts/build-docs-wheels.sh"
+docs-build-noob-wheel = "pdm build --project packages/noob --dest ../../docs/_static/wheels --no-sdist"
+# noob's build empties docs/_static/wheels first, so it goes before noob-core's
+docs-build-wheels.composite = [
+    "docs-build-noob-wheel",
+    "bash scripts/build-pyodide-core-wheel.sh",
+]
 
 docs-test.composite = [
     "rm -rf ./docs/_build || true",

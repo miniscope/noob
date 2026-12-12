@@ -203,6 +203,10 @@ test-results/
 
 docs/_static/css/noob-js.css
 docs/_static/js/noob-js*
+# sphinxcontrib-rust generates noob-core's API pages on every docs build
+docs/api/noob-core/*.md
+!docs/api/noob-core/index.md
+!docs/api/noob-core/python-package.md
 
 .vite
 .codspeed

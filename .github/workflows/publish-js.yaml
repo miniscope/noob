@@ -22,9 +22,16 @@ jobs:
   test-js:
     uses: ./.github/workflows/tests-js.yml
 
+  # after the tests, which build the same wasm, so this restores it from their cache
+  build-core:
+    needs: [test-js]
+    uses: ./.github/workflows/build-core.yml
+    with:
+      wasm-js: true
+
   publish:
     name: Publish to npm
-    needs: [test-js]
+    needs: [build-core]
     runs-on: ubuntu-latest
     environment:
       name: npm
@@ -39,9 +46,13 @@ jobs:
           persist-credentials: false
           # workspace dependencies are pinned from their release tags
           fetch-depth: 0
-      - uses: ./.github/actions/setup-js
+      - uses: actions/setup-node@v6
         with:
+          node-version: "24"
+          cache: npm
           registry-url: "https://registry.npmjs.org"
+      - name: Install npm dependencies
+        run: npm ci
       # trusted publishing needs npm 11.5.1 or newer
       - name: Update npm
         run: npm install -g npm@latest
@@ -50,6 +61,11 @@ jobs:
         env:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: python3 scripts/stamp_js_package_version.py "$TAG" --outputs "$GITHUB_OUTPUT"
+      # published in @noob-js/core
+      - uses: actions/download-artifact@v6
+        with:
+          name: core-wasm-js
+          path: packages/noob-js-core/wasm
       - name: Build
         run: npm run build -w "${{ steps.stamp.outputs.name }}"
       - name: Publish
