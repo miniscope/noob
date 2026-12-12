@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   wheel:
-    name: wheel (${{ matrix.platform }})
+    name: wheel
     if: inputs.wheel-platforms != '[]'
     strategy:
       matrix:
@@ -72,7 +72,7 @@ jobs:
           overwrite: true
 
   pyodide:
-    name: wheel (pyodide)
+    name: pyodide
     if: inputs.pyodide
     runs-on: ubuntu-latest
     steps:
