@@ -7,14 +7,14 @@ on:
   pull_request:
 
 jobs:
-  build-core:
-    uses: ./.github/workflows/build-core.yml
+  build-core-wheels:
+    uses: ./.github/workflows/build-core-wheels.yml
     with:
-      wheel-platforms: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+      platforms: '["ubuntu-latest", "macos-latest", "windows-latest"]'
 
   test:
     name: pytest
-    needs: build-core
+    needs: [build-core-wheels]
     strategy:
       fail-fast: false
       matrix:
@@ -69,7 +69,7 @@ jobs:
   benchmark:
     name: Benchmark
     runs-on: ubuntu-latest
-    needs: [build-core]
+    needs: [build-core-wheels]
     steps:
       - uses: actions/checkout@v3
       - name: Set up python

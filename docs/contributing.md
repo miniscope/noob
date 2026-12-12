@@ -156,7 +156,7 @@ That needs:
   `Cargo.lock`: `cargo install wasm-bindgen-cli --version <that version>`.
 
 `@noob-js/core`'s tests need it built, and so do its build and linting, which type-check them; the GUI's builds don't.
-In CI, `.github/workflows/build-core.yml` builds it once for each change to `noob-core` and caches it,
+In CI, `.github/workflows/build-core-wasm.yml` builds it once for each change to `noob-core` and caches it,
 and the jobs that need it download it.
 
 A new JS package goes in `packages/noob-js-{name}`, published as

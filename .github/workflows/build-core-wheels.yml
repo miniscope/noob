@@ -1,0 +1,50 @@
+name: Build noob-core wheels
+
+# Builds noob-core's native wheel on each of `platforms`, for the workflows that test against it,
+# and uploads each as the artifact `core-wheel-{runner.os}-{runner.arch}`,
+# which `.github/actions/install-core-wheel` installs.
+# The wheel is cached under `.github/actions/hash-core-build-inputs`,
+# so a run whose noob-core is unchanged since any earlier run, in any workflow or branch, restores it rather than building.
+#
+# Releases build their own wheels in `publish-core.yaml`, with the version stamped in.
+
+on:
+  workflow_call:
+    inputs:
+      platforms:
+        description: 'JSON list of runners to build on, e.g. ["ubuntu-latest"]'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  wheel:
+    name: wheel
+    strategy:
+      matrix:
+        platform: ${{ fromJSON(inputs.platforms) }}
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/hash-core-build-inputs
+        id: inputs
+      - name: Restore built wheel
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: packages/noob-core/dist
+          key: core-wheel-${{ runner.os }}-${{ runner.arch }}-${{ steps.inputs.outputs.hash }}
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.cache.outputs.cache-hit != 'true'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+      - name: Build wheel
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: pipx run maturin build --release --out dist
+        working-directory: packages/noob-core
+      - uses: actions/upload-artifact@v5
+        with:
+          name: core-wheel-${{ runner.os }}-${{ runner.arch }}
+          path: packages/noob-core/dist

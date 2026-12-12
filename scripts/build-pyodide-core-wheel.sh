@@ -2,7 +2,7 @@
 # Build the noob-core wasm wheel that the docs' in-browser pyodide runner installs,
 # into docs/_static/wheels, where the plot directive globs it.
 # Run locally and on Read the Docs through `pdm run docs-build-wheels`,
-# and in CI by build-core.yml, which sets up the toolchain with .github/actions/setup-pyodide-toolchain.
+# and in CI by build-core-pyodide.yml, which sets up the toolchain with .github/actions/setup-pyodide-toolchain.
 set -euo pipefail
 
 # On Read the Docs, provision the pyodide-declared emscripten + rust toolchain.

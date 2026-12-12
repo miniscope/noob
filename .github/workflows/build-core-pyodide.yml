@@ -1,0 +1,38 @@
+name: Build noob-core pyodide wheel
+
+# Builds the noob-core pyodide wheel that the docs' runnable examples install,
+# and uploads it as the artifact `core-wheel-pyodide`, to download into `docs/_static/wheels`.
+# The wheel is cached under `.github/actions/hash-core-build-inputs`,
+# so a run whose noob-core is unchanged since any earlier run, in any workflow or branch, restores it rather than building.
+#
+# Releases build their own pyodide wheel in `publish-core.yaml`, with the version stamped in.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  pyodide:
+    name: pyodide
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/hash-core-build-inputs
+        id: inputs
+      - name: Restore built wheel
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: docs/_static/wheels
+          key: core-wheel-pyodide-${{ steps.inputs.outputs.hash }}
+      - uses: ./.github/actions/setup-pyodide-toolchain
+        if: steps.cache.outputs.cache-hit != 'true'
+      - name: Build wheel
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: bash scripts/build-pyodide-core-wheel.sh
+      - uses: actions/upload-artifact@v5
+        with:
+          name: core-wheel-pyodide
+          path: docs/_static/wheels

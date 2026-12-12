@@ -61,14 +61,14 @@ jobs:
       - name: check lockfile
         run: pdm lock --check --with :all
 
-  build-core:
-    uses: ./.github/workflows/build-core.yml
+  build-core-wheels:
+    uses: ./.github/workflows/build-core-wheels.yml
     with:
-      wheel-platforms: '["ubuntu-latest"]'
+      platforms: '["ubuntu-latest"]'
 
   mypy:
     runs-on: ubuntu-latest
-    needs: [build-core]
+    needs: [build-core-wheels]
     steps:
       - uses: actions/checkout@v3
       - uses: actions/setup-python@v5

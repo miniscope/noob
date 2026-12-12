@@ -23,15 +23,13 @@ jobs:
     uses: ./.github/workflows/tests-js.yml
 
   # after the tests, which build the same wasm, so this restores it from their cache
-  build-core:
+  build-core-wasm:
     needs: [test-js]
-    uses: ./.github/workflows/build-core.yml
-    with:
-      wasm-js: true
+    uses: ./.github/workflows/build-core-wasm.yml
 
   publish:
     name: Publish to npm
-    needs: [build-core]
+    needs: [build-core-wasm]
     runs-on: ubuntu-latest
     environment:
       name: npm

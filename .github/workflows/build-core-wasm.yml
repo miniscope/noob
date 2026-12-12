@@ -1,0 +1,51 @@
+name: Build noob-core wasm
+
+# Builds noob-core with wasm-bindgen for `@noob-js/core/scheduler`,
+# and uploads it as the artifact `core-wasm-js`, to download into `packages/noob-js-core/wasm`.
+# The build is cached under `.github/actions/hash-core-build-inputs`,
+# so a run whose noob-core is unchanged since any earlier run, in any workflow or branch, restores it rather than building.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  wasm-js:
+    name: wasm (@noob-js/core)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/hash-core-build-inputs
+        id: inputs
+      - name: Restore built wasm
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: packages/noob-js-core/wasm
+          key: core-wasm-js-${{ steps.inputs.outputs.hash }}
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+      # the CLI must be exactly the version of the wasm-bindgen crate
+      - name: Read the wasm-bindgen version
+        id: wasm-bindgen
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: echo "version=$(grep -A1 '^name = "wasm-bindgen"$' Cargo.lock | sed -n 's/^version = "\(.*\)"$/\1/p')" >> "$GITHUB_OUTPUT"
+      - uses: taiki-e/install-action@v2
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          tool: wasm-bindgen@${{ steps.wasm-bindgen.outputs.version }}
+      - name: Build wasm
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: npm run build:wasm -w @noob-js/core
+      - uses: actions/upload-artifact@v5
+        with:
+          name: core-wasm-js
+          path: packages/noob-js-core/wasm
+          # publish-js.yaml calls this workflow again after tests-js.yml has
+          overwrite: true

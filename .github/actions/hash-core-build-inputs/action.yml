@@ -1,0 +1,16 @@
+name: Hash noob-core's build inputs
+description: >-
+  One hash of everything the `build-core-*` workflows read, which they key their caches on:
+  noob-core's source and the cargo workspace files, and every file that says how one of them is built.
+
+outputs:
+  hash:
+    description: "The hash"
+    value: ${{ steps.hash.outputs.hash }}
+
+runs:
+  using: composite
+  steps:
+    - id: hash
+      shell: bash
+      run: echo "hash=${{ hashFiles('packages/noob-core/**', 'Cargo.toml', 'Cargo.lock', '.github/workflows/build-core-*.yml', '.github/actions/setup-pyodide-toolchain/**', 'scripts/build-pyodide-core-wheel.sh', 'packages/noob-js-core/package.json') }}" >> "$GITHUB_OUTPUT"

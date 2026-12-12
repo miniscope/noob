@@ -1,8 +1,8 @@
 name: Install the repo-built noob-core
 description: >-
-  Install the noob-core wheel that `build-core.yml` built for this runner's platform into the pdm environment,
+  Install the noob-core wheel that `build-core-wheels.yml` built for this runner's platform into the pdm environment,
   replacing any noob-core already there.
-  The workflow must call `build-core.yml` with this platform in `wheel-platforms`, and pdm must be set up.
+  The workflow must call `build-core-wheels.yml` with this platform in `platforms`, and pdm must be set up.
 
 runs:
   using: composite

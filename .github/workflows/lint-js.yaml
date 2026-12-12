@@ -15,7 +15,8 @@ on:
       - packages/noob-core/**
       - Cargo.toml
       - Cargo.lock
-      - .github/workflows/build-core.yml
+      - .github/workflows/build-core-wasm.yml
+      - .github/actions/hash-core-build-inputs/**
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
@@ -32,20 +33,19 @@ on:
       - packages/noob-core/**
       - Cargo.toml
       - Cargo.lock
-      - .github/workflows/build-core.yml
+      - .github/workflows/build-core-wasm.yml
+      - .github/actions/hash-core-build-inputs/**
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
 
 jobs:
-  build-core:
-    uses: ./.github/workflows/build-core.yml
-    with:
-      wasm-js: true
+  build-core-wasm:
+    uses: ./.github/workflows/build-core-wasm.yml
 
   # Code follows linter rules
   eslint:
-    needs: [build-core]
+    needs: [build-core-wasm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -78,7 +78,7 @@ jobs:
 
   # Code still builds
   build:
-    needs: [build-core]
+    needs: [build-core-wasm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -92,7 +92,7 @@ jobs:
         with:
           name: core-wasm-js
           path: packages/noob-js-core/wasm
-      # the root `build` also compiles the wasm, which build-core covers
+      # the root `build` also compiles the wasm, which build-core-wasm covers
       - name: Build packages
         run: npm run build --workspaces
       - name: Build docs

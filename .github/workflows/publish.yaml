@@ -6,15 +6,15 @@ on:
       - "v*"
 
 jobs:
-  build-core:
-    uses: ./.github/workflows/build-core.yml
+  build-core-wheels:
+    uses: ./.github/workflows/build-core-wheels.yml
     with:
-      wheel-platforms: '["ubuntu-latest"]'
+      platforms: '["ubuntu-latest"]'
 
   # the schemas' `$id`s point at this tag, so it has to carry the schemas for its version
   schema:
     name: JSON schemas match the tag
-    needs: [build-core]
+    needs: [build-core-wheels]
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
