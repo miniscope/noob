@@ -6,8 +6,42 @@ on:
       - "v*"
 
 jobs:
+  build-core:
+    uses: ./.github/workflows/build-core.yml
+    with:
+      wheel-platforms: '["ubuntu-latest"]'
+
+  # the schemas' `$id`s point at this tag, so it has to carry the schemas for its version
+  schema:
+    name: JSON schemas match the tag
+    needs: [build-core]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+    - name: Set up Python
+      uses: actions/setup-python@v6
+      with:
+        python-version: "3.13"
+    - name: Install python deps
+      run: |
+        python -m pip install pdm
+        pdm install
+    - uses: ./.github/actions/install-core-wheel
+    - name: Render schemas
+      run: pdm run render_schema "${GITHUB_REF_NAME#v}"
+    - name: Compare with the tag's
+      run: |
+        if [[ -n $(git status --porcelain schema) ]]; then
+          git diff schema
+          echo "::error::schema/ at ${GITHUB_REF_NAME} is not rendered for its version. Release with \`pdm run release noob\`, which renders it."
+          exit 1
+        fi
+
   build:
     name: Build
+    needs: [schema]
     runs-on: ubuntu-latest
 
     steps:

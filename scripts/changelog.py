@@ -134,7 +134,7 @@ def _bump(version: str, part: str) -> str:
 
 def release(package: str, version: str | None, part: str | None, dry_run: bool) -> int:
     """
-    Create a release - generate changelog, commit, tag, and push both.
+    Create a release - generate changelog, regenerate schemas, commit, tag, and push both.
     """
     _require(package)
     previous = released_version(package)
@@ -152,6 +152,8 @@ def release(package: str, version: str | None, part: str | None, dry_run: bool) 
         print(f"{package} {previous} -> {version}, tagged {tag}")
         if not _fragments(package):
             print(f"no pending entries - {tag} would carry no changelog")
+        if package == "noob":
+            print(f"schema/ would be rendered for {version}")
         return towncrier("build", package, "--version", version, "--date", _today(), "--draft")
 
     if _git("status", "--porcelain", capture=True):
@@ -162,19 +164,29 @@ def release(package: str, version: str | None, part: str | None, dry_run: bool) 
         sys.exit("HEAD is not at origin/main - switch to an up-to-date main first")
 
     # with nothing pending towncrier would write an empty version section, so
-    # tag where we stand instead and let the release notes fall back to commits
-    entries = _fragments(package)
-    if entries:
+    # leave the changelog alone and let the release notes fall back to commits
+    if _fragments(package):
         if build(package, version):
             sys.exit("towncrier failed")
-        _git("add", "-A", f"changelog/{package}")
-        _git("commit", "-m", f"release: {package} {version}")
     else:
         print(f"no pending entries for {package} - releasing without a changelog")
 
+    # the schemas' `$id`s point at this release's tag, so the tag has to carry them
+    if package == "noob":
+        # imported here because it imports noob, which CI's `check` runs without
+        from render_schema import render_schema
+
+        render_schema(version)
+
+    # the tree was clean, so anything changed is the release's
+    changed = bool(_git("status", "--porcelain", capture=True))
+    if changed:
+        _git("add", "-A")
+        _git("commit", "-m", f"release: {package} {version}")
+
     _git("tag", "-a", tag, "-m", f"{package} {version}")
     # main first - the tag starts the publish workflow, and should already be on it
-    if entries:
+    if changed:
         _git("push", "origin", "HEAD:main")
     _git("push", "origin", tag)
     print(f"\nreleased {package} {version}, pushed {tag} - publishing from here")
