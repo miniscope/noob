@@ -29,7 +29,7 @@
     "access": "public"
   },
   "scripts": {
-    "build": "npm run build:wasm && tsc -b",
+    "build": "tsc -b",
     "build:wasm": "cargo build -p noob-core --lib --release --target wasm32-unknown-unknown --no-default-features --features wasm && wasm-bindgen --target web --out-dir wasm --out-name scheduler ../../target/wasm32-unknown-unknown/release/noob_core.wasm"
   }
 }
