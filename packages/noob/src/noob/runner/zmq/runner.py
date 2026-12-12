@@ -412,7 +412,7 @@ class ZMQRunner(TubeRunner):
                 ):
                     return MetaSignal.NoEvent
                 args, kwargs = self.store.split_args_kwargs(events)
-                self._return_node.process(*args, **kwargs)  # type: ignore[call-arg]
+                self._return_node.process(*args, **kwargs)
             ret = self._return_node.get(keep=False)
             if self.autoclear_store:
                 self.store.clear(epoch)

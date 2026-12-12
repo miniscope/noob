@@ -7,7 +7,7 @@
     "packages/noob-js-gui"
   ],
   "scripts": {
-    "build": "npm run build --workspaces",
+    "build": "npm run build:wasm -w @noob-js/core && npm run build --workspaces",
     "lint": "eslint packages/noob-js-*",
     "lint:fix": "npm run lint -- --fix",
     "format": "prettier -w packages/noob-js-* package.json eslint.config.js vitest.config.ts",

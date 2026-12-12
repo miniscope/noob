@@ -1,0 +1,24 @@
+name: Stamp the noob-core version
+description: >-
+  Write the release version into noob-core's Cargo.toml,
+  which is where maturin reads the wheel's version from.
+
+inputs:
+  version:
+    description: "Version to stamp; without one, the `core-v*` tag being built"
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Set version
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+      run: |
+        VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#core-v}}"
+        [[ "$VERSION" =~ ^[0-9] ]] || { echo "no usable version from tag or input" >&2; exit 1; }
+        sed -i.bak -E "s/^version = \".*\"/version = \"${VERSION}\"/" packages/noob-core/Cargo.toml
+        rm packages/noob-core/Cargo.toml.bak
+        grep "^version" packages/noob-core/Cargo.toml

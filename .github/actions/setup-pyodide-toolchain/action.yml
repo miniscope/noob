@@ -1,0 +1,30 @@
+name: Set up the pyodide toolchain
+description: >-
+  What `pyodide build` needs to build noob-core for pyodide:
+  pyodide-build, and the emscripten and rust versions it declares, with the wasm32-unknown-emscripten target.
+  Read the Docs can't run actions, so `scripts/build-pyodide-core-wheel.sh` does the same setup there.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        # must match the CPython minor of the pyodide xbuildenv:
+        # `pyodide config get python_version`
+        python-version: "3.14"
+    - name: Install pyodide-build
+      shell: bash
+      run: pip install pyodide-build
+    - name: Get pyodide-declared toolchain versions
+      id: pyodide
+      shell: bash
+      run: |
+        echo "emscripten=$(pyodide config get emscripten_version)" >> "$GITHUB_OUTPUT"
+        echo "rust=$(pyodide config get rust_toolchain)" >> "$GITHUB_OUTPUT"
+    - uses: emscripten-core/setup-emsdk@v16
+      with:
+        version: ${{ steps.pyodide.outputs.emscripten }}
+    - uses: dtolnay/rust-toolchain@master
+      with:
+        toolchain: ${{ steps.pyodide.outputs.rust }}
+        targets: wasm32-unknown-emscripten

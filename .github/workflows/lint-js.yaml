@@ -15,7 +15,8 @@ on:
       - packages/noob-core/**
       - Cargo.toml
       - Cargo.lock
-      - .github/actions/setup-js/**
+      - .github/workflows/build-core-wasm.yml
+      - .github/actions/hash-core-build-inputs/**
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
@@ -32,20 +33,32 @@ on:
       - packages/noob-core/**
       - Cargo.toml
       - Cargo.lock
-      - .github/actions/setup-js/**
+      - .github/workflows/build-core-wasm.yml
+      - .github/actions/hash-core-build-inputs/**
       - packages/noob/src/noob/tube.py
       - packages/noob/src/noob/node/spec.py
       - packages/noob/src/noob/gui/**
 
 jobs:
+  build-core-wasm:
+    uses: ./.github/workflows/build-core-wasm.yml
+
   # Code follows linter rules
   eslint:
+    needs: [build-core-wasm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: ./.github/actions/setup-js
-      - name: Build noob-core for JS
-        run: npm run build:wasm -w @noob-js/core
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install npm dependencies
+        run: npm ci
+      - uses: actions/download-artifact@v6
+        with:
+          name: core-wasm-js
+          path: packages/noob-js-core/wasm
       - name: Run ESLint
         run: npm run lint
 
@@ -54,18 +67,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - name: Install
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install npm dependencies
         run: npm ci
       - name: Run ESLint
         run: npm run format:check
 
   # Code still builds
   build:
+    needs: [build-core-wasm]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-      - uses: ./.github/actions/setup-js
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Install npm dependencies
+        run: npm ci
+      - uses: actions/download-artifact@v6
+        with:
+          name: core-wasm-js
+          path: packages/noob-js-core/wasm
+      # the root `build` also compiles the wasm, which build-core-wasm covers
       - name: Build packages
-        run: npm run build
+        run: npm run build --workspaces
       - name: Build docs
         run: npm run build:docs -w @noob-js/gui

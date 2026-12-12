@@ -71,7 +71,10 @@ pdm run release noob-core --minor --dry-run
 
 It works out the next version from the package's newest tag, consumes its
 pending entries into its `CHANGELOG.md`, commits, tags, and pushes the commit
-and the tag. Pushing the tag is what starts the publish workflow, which stamps
+and the tag.
+For `noob`, it also renders the JSON schemas in `schema/` for that version into the commit,
+since their `$id`s point at the tag,
+and the publish workflow stops if the tagged commit's schemas don't match. Pushing the tag is what starts the publish workflow, which stamps
 the version from the tag and uploads to PyPI, or to npm for the JS packages.
 In the tree, the JS packages depend on each other as `"*"`, so npm always links
 the workspace copy; the npm publish workflow pins each to `^` the newest
@@ -86,7 +89,7 @@ plain `x.y.z` marked as a prerelease.
 The changelog goes in ahead of the tag rather than being amended into it
 afterwards, because `main` takes no force pushes. Pushing to `main` at all
 relies on the bypass repo admins have on the branch rules, so releasing is
-maintainer-only; the commit it pushes touches nothing but `changelog/`.
+maintainer-only; the commit it pushes touches nothing but `changelog/` and `schema/`.
 
 `release` works for any package, including ones with no publish workflow yet.
 To render a changelog and nothing else:
@@ -140,9 +143,11 @@ A type that Python also uses gets those derives behind the `wasm` feature,
 like `EdgeRec`, `NodeFlags` and `Epoch`; 
 JS-only shapes are declared in `wasm.rs`.
 
-`npm run build -w @noob-js/core` (and so `npm run build`) compiles it with
+`npm run build:wasm -w @noob-js/core` compiles it with
 `cargo` and generates its JS and TypeScript declarations with `wasm-bindgen`,
-into `packages/noob-js-core/wasm/`. 
+into `packages/noob-js-core/wasm/`.
+The root `npm run build` runs it before building the packages;
+`npm run build -w @noob-js/core` builds just the TypeScript.
 
 That needs:
 
@@ -150,9 +155,9 @@ That needs:
 - the `wasm-bindgen` CLI at exactly the version of the `wasm-bindgen` crate in
   `Cargo.lock`: `cargo install wasm-bindgen-cli --version <that version>`.
 
-`npm run build:wasm -w @noob-js/core` rebuilds just the wasm. 
-Its tests, and type-aware linting of them, need it built; the GUI's builds don't. 
-In CI, `.github/actions/setup-js` sets all of this up.
+`@noob-js/core`'s tests need it built, and so do its build and linting, which type-check them; the GUI's builds don't.
+In CI, `.github/workflows/build-core-wasm.yml` builds it once for each change to `noob-core` and caches it,
+and the jobs that need it download it.
 
 A new JS package goes in `packages/noob-js-{name}`, published as
 `@noob-js/{name}` and released with `js-{name}-v*` tags. Lint, format, CI and
@@ -181,7 +186,9 @@ and should only reference nodes that are present in the noob installation
 (i.e., in `nobes`, `noob.testing`, or one of `noob`'s obligate dependencies).
 
 The docs require built wheels for both `noob` and `noob-core` to be placed in
-`docs/_static/wheels` - to do this use `pdm docs-build-wheels` which calls `scripts/build-docs-wheels.sh`
+`docs/_static/wheels` - to do this use `pdm docs-build-wheels`,
+which builds the `noob` wheel
+and then the `noob-core` wheel with `scripts/build-pyodide-core-wheel.sh`
 
 ```shell
 # build the wheels
@@ -196,7 +203,7 @@ which may be enough if you have not made changes to the relevant code.
 To build the wasm/emscripten wheels, 
 you must have `emsdk` installed and the correct version of `emscripten` installed with it.
 
-See the part of the `build-docs-wheels.sh` script that's gated to readthedocs builds for that,
+See the part of the `build-pyodide-core-wheel.sh` script that's gated to readthedocs builds for that,
 that script doesn't modify the local environment on purpose to avoid surprises,
 but the wasm build for pyodide is a bit finnicky and has to match the emscripten, rust, and pyodide versions.
 

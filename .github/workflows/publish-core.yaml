@@ -29,9 +29,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # the regular wheel is abi3, so it covers every CPython from 3.11 on;
+        # free-threaded builds have no stable ABI, so they need a wheel per version
         python-version:
           - { name: "regular", version: "3.11", args: "" }
-          - { name: "ft", version: "3.14t", args: "-i 3.14t" }
+          - { name: "ft-3.14", version: "3.14t", args: "-i 3.14t" }
+          - { name: "ft-3.15", version: "3.15t", args: "-i 3.15t" }
         platform:
           - { os: ubuntu-latest, target: x86_64 }
           - { os: ubuntu-24.04-arm, target: aarch64 }
@@ -42,16 +45,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Set version
-        shell: bash
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#core-v}}"
-          [[ "$VERSION" =~ ^[0-9] ]] || { echo "no usable version from tag or input" >&2; exit 1; }
-          sed -i.bak -E "s/^version = \".*\"/version = \"${VERSION}\"/" packages/noob-core/Cargo.toml
-          rm packages/noob-core/Cargo.toml.bak
-          grep "^version" packages/noob-core/Cargo.toml
+      - uses: ./.github/actions/stamp-core-version
+        with:
+          version: ${{ inputs.version }}
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version.version }}
@@ -79,35 +75,10 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Set version
-        shell: bash
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#core-v}}"
-          [[ "$VERSION" =~ ^[0-9] ]] || { echo "no usable version from tag or input" >&2; exit 1; }
-          sed -i.bak -E "s/^version = \".*\"/version = \"${VERSION}\"/" packages/noob-core/Cargo.toml
-          rm packages/noob-core/Cargo.toml.bak
-          grep "^version" packages/noob-core/Cargo.toml
-      - uses: actions/setup-python@v6
+      - uses: ./.github/actions/stamp-core-version
         with:
-          # must match the CPython minor of the pyodide xbuildenv:
-          # `pyodide config get python_version`
-          python-version: "3.14"
-      - name: Install pyodide-build
-        run: pip install pyodide-build
-      - name: Get pyodide-declared toolchain versions
-        id: pyodide
-        run: |
-          echo "emscripten=$(pyodide config get emscripten_version)" >> "$GITHUB_OUTPUT"
-          echo "rust=$(pyodide config get rust_toolchain)" >> "$GITHUB_OUTPUT"
-      - uses: emscripten-core/setup-emsdk@v16
-        with:
-          version: ${{ steps.pyodide.outputs.emscripten }}
-      - uses: dtolnay/rust-toolchain@master
-        with:
-          toolchain: ${{ steps.pyodide.outputs.rust }}
-          targets: wasm32-unknown-emscripten
+          version: ${{ inputs.version }}
+      - uses: ./.github/actions/setup-pyodide-toolchain
       - name: Build pyodide wheel
         run: pyodide build .
         working-directory: packages/noob-core
@@ -124,16 +95,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Set version
-        shell: bash
-        env:
-          INPUT_VERSION: ${{ inputs.version }}
-        run: |
-          VERSION="${INPUT_VERSION:-${GITHUB_REF_NAME#core-v}}"
-          [[ "$VERSION" =~ ^[0-9] ]] || { echo "no usable version from tag or input" >&2; exit 1; }
-          sed -i.bak -E "s/^version = \".*\"/version = \"${VERSION}\"/" packages/noob-core/Cargo.toml
-          rm packages/noob-core/Cargo.toml.bak
-          grep "^version" packages/noob-core/Cargo.toml
+      - uses: ./.github/actions/stamp-core-version
+        with:
+          version: ${{ inputs.version }}
       - uses: PyO3/maturin-action@v1
         with:
           working-directory: packages/noob-core

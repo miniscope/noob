@@ -20,8 +20,6 @@ jobs:
       - uses: actions/checkout@v6
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: packages/noob-core
       - name: Run cargo tests
         run: cargo test --manifest-path packages/noob-core/Cargo.toml
         timeout-minutes: 10
