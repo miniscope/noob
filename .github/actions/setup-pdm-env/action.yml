@@ -1,0 +1,34 @@
+name: Set up the pdm environment
+description: >-
+  Python, pdm, and the project's `.venv` from `pdm install`, restored from the cache when nothing it was built from has changed.
+  The workspace packages are editable installs of the checkout, so a restored `.venv` runs the code being tested.
+
+inputs:
+  python-version:
+    description: "Python version to set up"
+    required: true
+  install-args:
+    description: "Arguments to `pdm install`, e.g. `--without core`. They decide what goes in `.venv`, so they're part of the cache key."
+    required: false
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - uses: pdm-project/setup-pdm@v4
+      id: pdm
+      with:
+        python-version: ${{ inputs.python-version }}
+    # the venv links to the exact interpreter it was made with, so the key has the full version, not the requested one
+    - name: Restore .venv
+      id: cache
+      uses: actions/cache@v4
+      with:
+        path: .venv
+        key: venv-${{ runner.os }}-${{ runner.arch }}-${{ steps.pdm.outputs.python-version }}-${{ inputs.install-args }}-${{ hashFiles('pylock.toml', 'pyproject.toml', 'packages/*/pyproject.toml') }}
+    - name: Install dependencies
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        INSTALL_ARGS: ${{ inputs.install-args }}
+      run: pdm install $INSTALL_ARGS

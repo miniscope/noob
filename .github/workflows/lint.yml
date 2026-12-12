@@ -51,13 +51,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: install python
-        uses: actions/setup-python@v5
+      - uses: pdm-project/setup-pdm@v4
         with:
           python-version: "3.13"
-          cache: "pip"
-      - name: install pdm
-        run: python -m pip install pdm
       - name: check lockfile
         run: pdm lock --check --with :all
 
@@ -71,20 +67,9 @@ jobs:
     needs: [build-core-wheels]
     steps:
       - uses: actions/checkout@v3
-      - uses: actions/setup-python@v5
+      - uses: ./.github/actions/setup-pdm-env
         with:
-          python-version: '3.13'
-      - name: Cache deps
-        uses: actions/cache@v4
-        with:
-          path: |
-            .venv
-            __pypackages__
-          key: ${{ hashFiles('pdm.lock', 'pyproject.toml') }}
-      - name: Install deps
-        run: |
-          pip install pdm
-          pdm install
+          python-version: "3.13"
       - uses: ./.github/actions/install-core-wheel
       - name: Mypy type checking
         run: pdm run mypy

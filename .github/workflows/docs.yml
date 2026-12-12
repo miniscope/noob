@@ -34,13 +34,6 @@ jobs:
           git remote add upstream https://github.com/miniscope/noob
           git fetch upstream --tags
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        id: setup-python
-        with:
-          python-version: "3.14"
-          cache: 'pip'
-
       - name: Set up node
         uses: actions/setup-node@v6
         with:
@@ -52,10 +45,10 @@ jobs:
       - name: Install sphinx-rustdocgen
         run: cargo install sphinx-rustdocgen --locked
 
-      - name: Install python dependencies
-        run: |
-          pip install pdm
-          pdm install --with docs --with dev
+      - uses: ./.github/actions/setup-pdm-env
+        with:
+          python-version: "3.14"
+          install-args: --with docs --with dev
 
       - uses: ./.github/actions/install-core-wheel
 
