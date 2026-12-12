@@ -4,7 +4,6 @@ import functools
 import inspect
 import logging
 from collections.abc import Callable, Generator, Mapping
-from types import GeneratorType
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -370,7 +369,7 @@ class Node(BaseModel):
     def logger(self) -> logging.Logger:
         return init_logger(f"node.{self.id}")
 
-    def _wrap_generator(self, proc: Callable[[], GeneratorType], **params: Any) -> None:
+    def _wrap_generator(self, proc: Callable[..., Generator], **params: Any) -> None:
         """
         Wrap a `process` method when it is a generator,
         invoked in `model_post_init`
