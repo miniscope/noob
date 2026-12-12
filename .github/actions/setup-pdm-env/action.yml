@@ -15,17 +15,20 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: pdm-project/setup-pdm@v4
-      id: pdm
+    - uses: actions/setup-python@v6
+      id: python
       with:
         python-version: ${{ inputs.python-version }}
+    - name: Install pdm
+      shell: bash
+      run: python -m pip install pdm
     # the venv links to the exact interpreter it was made with, so the key has the full version, not the requested one
     - name: Restore .venv
       id: cache
       uses: actions/cache@v4
       with:
         path: .venv
-        key: venv-${{ runner.os }}-${{ runner.arch }}-${{ steps.pdm.outputs.python-version }}-${{ inputs.install-args }}-${{ hashFiles('pylock.toml', 'pyproject.toml', 'packages/*/pyproject.toml') }}
+        key: venv-${{ runner.os }}-${{ runner.arch }}-${{ steps.python.outputs.python-version }}-${{ inputs.install-args }}-${{ hashFiles('pylock.toml', 'pyproject.toml', 'packages/*/pyproject.toml') }}
     - name: Install dependencies
       if: steps.cache.outputs.cache-hit != 'true'
       shell: bash
